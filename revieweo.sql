@@ -11,8 +11,8 @@ USE revieweo;
 CREATE TABLE user (
     id_user INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     pseudo VARCHAR(100) NOT NULL,
-    email VARCHAR(255) NOT NULL,
-    password VARCHAR(255) NOT NULL,            
+    email VARCHAR(250) NOT NULL,
+    password VARCHAR(250) NOT NULL,            
     role INT NOT NULL DEFAULT 3,
     CONSTRAINT uq_utilisateur_email UNIQUE (email),
     CONSTRAINT uq_utilisateur_pseudo UNIQUE (pseudo)
@@ -43,8 +43,10 @@ CREATE TABLE appartenir (
     id_critique INT UNSIGNED,
     id_categorie INT UNSIGNED,
     CONSTRAINT pk_appartenir PRIMARY KEY (id_critique, id_categorie),
-    CONSTRAINT fk_appartenir_critique FOREIGN KEY (id_critique),
+    CONSTRAINT fk_appartenir_critique FOREIGN KEY (id_critique)
+        REFERENCES critique(id_critique) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_appartenir_categorie FOREIGN KEY (id_categorie)
+        REFERENCES categorie(id_categorie) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE TABLE liker (
@@ -54,7 +56,7 @@ CREATE TABLE liker (
     CONSTRAINT fk_liker_user FOREIGN KEY (id_user)
         REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_liker_critique FOREIGN KEY (id_critique)
-        REFERENCES critique(id_critique) FOREIGN KEY ON DELETE CASCADE ON UPDATE CASCADE
+        REFERENCES critique(id_critique) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE TABLE commentaire (
