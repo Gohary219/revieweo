@@ -13,7 +13,8 @@ CREATE TABLE user (
     pseudo VARCHAR(100) NOT NULL,
     email VARCHAR(250) NOT NULL,
     password VARCHAR(250) NOT NULL,            
-    role INT NOT NULL DEFAULT 3,
+    role INT NOT NULL DEFAULT 3,            
+    /* Le rôle 3 est l'utilisateur par défaut sans permissions particulières */
     CONSTRAINT uq_utilisateur_email UNIQUE (email),
     CONSTRAINT uq_utilisateur_pseudo UNIQUE (pseudo)
 );
@@ -28,9 +29,11 @@ CREATE TABLE critique (
     date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     epingle BOOLEAN NOT NULL DEFAULT FALSE,
     id_user INT UNSIGNED NOT NULL,
+    /* Si un compte est supprimé, les critiques de celui-ci le sont aussi */
     CONSTRAINT fk_critique_user FOREIGN KEY (id_user)
         REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT chk_critique_note CHECK (note > 0 AND note < 6)
+    CONSTRAINT chk_critique_note CHECK (note > 0 AND note < 6)          
+    /* Une note va de 1 à 5 étoiles donc doit être comprise entre 0 et 6 */
 );
 
 CREATE TABLE categorie (
@@ -39,20 +42,25 @@ CREATE TABLE categorie (
     CONSTRAINT uq_categorie_nom UNIQUE (nom)
 );
 
+/* Table associative pour définir l'appartenance d'une critique à sa catégorie */
 CREATE TABLE appartenir (
     id_critique INT UNSIGNED,
     id_categorie INT UNSIGNED,
     CONSTRAINT pk_appartenir PRIMARY KEY (id_critique, id_categorie),
+    /* Si une critique est supprimé, elle ne peut plus appartenir à une catégorie */
     CONSTRAINT fk_appartenir_critique FOREIGN KEY (id_critique)
         REFERENCES critique(id_critique) ON DELETE CASCADE ON UPDATE CASCADE,
+    /* Si une catégorie est supprimée alors la critique ne peut plus faire partie de cette catégorie */
     CONSTRAINT fk_appartenir_categorie FOREIGN KEY (id_categorie)
         REFERENCES categorie(id_categorie) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+/* Table associative entre un utilisateur et  */
 CREATE TABLE liker (
     id_user INT UNSIGNED,
     id_critique INT UNSIGNED,
     CONSTRAINT pk_liker PRIMARY KEY (id_user, id_critique),
+    /* Si un compte ou une critique est supprimée, les likes qui y sont liés sont supprimés aussi */
     CONSTRAINT fk_liker_user FOREIGN KEY (id_user)
         REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_liker_critique FOREIGN KEY (id_critique)
@@ -65,8 +73,10 @@ CREATE TABLE commentaire (
     date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_user INT UNSIGNED,
     id_critique INT UNSIGNED,
+    /* Si un compte est supprimé, les commentaires de celui-ci le sont aussi */
     CONSTRAINT fk_commentaire_user FOREIGN KEY (id_user)
         REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE,
+    /* Si une critique est supprimmée, les commentaires de celle-ci sont supprimmées aussi */
     CONSTRAINT fk_commentaire_critique FOREIGN KEY (id_critique)
         REFERENCES critique(id_critique) ON DELETE CASCADE ON UPDATE CASCADE
 );
