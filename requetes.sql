@@ -18,10 +18,24 @@ FROM critique c
 INNER JOIN user u ON u.id_user = c.id_user
 WHERE u.id_user = ?;
 
-/* Séléctionner toutes les critiques qu'un utilisateur a liké */
+/* Sélectionner toutes les critiques qu'un utilisateur a liké */
 
 SELECT c.*, u.pseudo AS auteur, l.id_user 
 FROM user u 
 INNER JOIN liker l ON l.id_user = u.id_user
 INNER JOIN critique c ON c.id_critique = l.id_critique
 WHERE l.id_user = ?;
+
+/* Sélectionner tous les commentaires d'un utilisateur */
+
+SELECT com.*, u.pseudo
+FROM commentaire com
+INNER JOIN user u ON u.id_user = com.id_user
+WHERE com.id_user = ?;
+
+/* Sélectionner tous les commentaires d'une critique */
+
+SELECT com.*, u.pseudo
+FROM commentaire com
+INNER JOIN user u ON u.id_user = com.id_user
+WHERE com.id_critique = ?;
