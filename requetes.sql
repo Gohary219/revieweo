@@ -39,3 +39,23 @@ SELECT com.*, u.pseudo
 FROM commentaire com
 INNER JOIN user u ON u.id_user = com.id_user
 WHERE com.id_critique = ?;
+
+/* Sélectionner toutes les critiques d'un album */
+
+SELECT c.*, u.pseudo 
+FROM critique c 
+INNER JOIN user u ON u.id_user = c.id_user
+WHERE c.album = ?;      
+/* Renseigner une chaine de charactères, il n'y pas d'id pour les artistes ni les albums */
+
+
+
+/* Sélectionner toutes les critiques liées à un artiste */
+
+SELECT c.*, u.pseudo 
+FROM critique c
+INNER JOIN user u ON u.id_user = c.id_user 
+WHERE c.artiste = ?;   
+/* Renseigner une chaine de charactères, il n'y a pas d'id pour les artistes non plus */          
+
+
