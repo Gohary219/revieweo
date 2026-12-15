@@ -1,0 +1,389 @@
+:root {
+    --bg: #f3f4f6;
+    --card: #fff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #d1d5db;
+    --accent: #2563eb;
+    --err: #b91c1c;
+    --errbg: #fee2e2;
+    --ok: #166534;
+    --okbg: #dcfce7;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #111827;
+        --card: #1f2937;
+        --text: #f9fafb;
+        --muted: #9ca3af;
+        --border: #374151;
+        --accent: #3b82f6;
+        --err: #fecaca;
+        --errbg: #7f1d1d;
+        --ok: #bbf7d0;
+        --okbg: #14532d;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+}
+
+.card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--card);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .1);
+}
+
+h1 {
+    margin: 0 0 1.5rem;
+    font-size: 1.5rem;
+}
+
+label {
+    display: block;
+    margin: 1rem 0 .3rem;
+    font-size: .9rem;
+    color: var(--muted);
+}
+
+input {
+    width: 100%;
+    padding: .65rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: 1rem;
+}
+
+input:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+}
+
+button {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: .75rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+.msg {
+    padding: .75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: .9rem;
+}
+
+.msg.err {
+    background: var(--errbg);
+    color: var(--err);
+}
+
+.msg.ok {
+    background: var(--okbg);
+    color: var(--ok);
+}
+
+.msg ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.alt {
+    margin: 1.5rem 0 0;
+    text-align: center;
+    font-size: .9rem;
+    color: var(--muted);
+}
+
+.alt a {
+    color: var(--accent);
+}
+
+/* ---------- Page d'accueil (liste des critiques) ---------- */
+body.liste {
+    align-items: flex-start;
+}
+
+.container {
+    width: 100%;
+    max-width: 760px;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nav-user {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    font-size: .9rem;
+    color: var(--muted);
+}
+
+.nav-user a {
+    color: var(--accent);
+}
+
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+}
+
+.chip {
+    padding: .35rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: .85rem;
+}
+
+.chip.actif {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.critique {
+    background: var(--card);
+    padding: 1.25rem 1.5rem;
+    border-radius: 12px;
+    border-left: 4px solid transparent;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .1);
+    margin-bottom: 1rem;
+}
+
+.critique.epingle {
+    border-left-color: var(--accent);
+}
+
+.critique-tete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.critique h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.critique h2 a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.critique h2 a:hover {
+    color: var(--accent);
+}
+
+.note {
+    flex-shrink: 0;
+    padding: .2rem .6rem;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+.meta {
+    margin: .3rem 0 .8rem;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.extrait {
+    margin: 0 0 1rem;
+    line-height: 1.5;
+}
+
+.pied {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+.badge {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.vide {
+    text-align: center;
+    color: var(--muted);
+}
+
+/* ---------- Page de détail d'une critique ---------- */
+.retour {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--accent);
+    font-size: .9rem;
+    text-decoration: none;
+}
+
+.critique h1 {
+    margin: 0;
+    font-size: 1.6rem;
+}
+
+.contenu {
+    margin: 1rem 0 1.5rem;
+    line-height: 1.7;
+}
+
+.actions {
+    margin-top: 1.25rem;
+}
+
+.btn-like {
+    width: auto;
+    margin: 0;
+    padding: .4rem .9rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: .9rem;
+}
+
+.btn-like.actif {
+    background: var(--accent);
+    color: #fff;
+}
+
+.commentaires h2 {
+    margin: 2rem 0 1rem;
+    font-size: 1.2rem;
+}
+
+.commentaire {
+    background: var(--card);
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    margin-bottom: .75rem;
+}
+
+.commentaire-meta {
+    margin-bottom: .4rem;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+.commentaire-meta strong {
+    color: var(--text);
+}
+
+.commentaire p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: .65rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+}
+
+.form-commentaire {
+    margin-top: 1.5rem;
+}
+
+.form-commentaire button {
+    width: auto;
+    padding: .6rem 1.4rem;
+}
+
+/* ---------- Notation par étoiles ---------- */
+:root {
+    --etoile: #f59e0b;
+    --etoile-vide: #d1d5db;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --etoile-vide: #4b5563;
+    }
+}
+
+.etoiles {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--etoile);
+    font-size: 1.1rem;
+    letter-spacing: .1em;
+}
+
+.etoiles .vide-etoile {
+    color: var(--etoile-vide);
+}
+
+/* ---------- Note : étoiles + valeur brute ---------- */
+.note-etoiles {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.note-valeur {
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--muted);
+}
