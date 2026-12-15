@@ -2,8 +2,11 @@
 /**
  * includes/auth.php
  * Rôle : gérer la session de l'utilisateur et protéger les pages selon son rôle.
- * Rôles : 1 = utilisateur, 2 = critique, 3 = administrateur
+ * Rôles (voir cahier des charges) : 1 = utilisateur, 2 = critique, 3 = administrateur
  * À inclure en haut de chaque page protégée.
+ *
+ * Format de la session (identique au code de l'équipe) :
+ * $_SESSION['user'] = ['id' => 5, 'pseudo' => 'Ethan', 'role' => 2];
  */
 
 // On démarre la session seulement si elle n'est pas déjà démarrée.
@@ -14,11 +17,18 @@ if (session_status() === PHP_SESSION_NONE) {
 
 /**
  * Retourne true si un utilisateur est connecté.
- * Au moment de la connexion, on stockera son id dans $_SESSION['user_id'].
  */
 function estConnecte(): bool
 {
-    return isset($_SESSION['user_id']);
+    return isset($_SESSION['user']);
+}
+
+/**
+ * Retourne l'id de l'utilisateur connecté (0 si visiteur).
+ */
+function userId(): int
+{
+    return (int) ($_SESSION['user']['id'] ?? 0);
 }
 
 /**
@@ -26,7 +36,7 @@ function estConnecte(): bool
  */
 function roleActuel(): int
 {
-    return $_SESSION['role'] ?? 0;
+    return (int) ($_SESSION['user']['role'] ?? 0);
 }
 
 /**
