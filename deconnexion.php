@@ -5,15 +5,15 @@ require_once __DIR__ . "/includes/fonctions.php";
 
 session_start();
 
-if (!isset($_SESSION["user_id"])) {
+if (!isset($_SESSION["id_user"])) {
     header("Location: connexion.php");
     exit;
 }
 
-if (isset($_SESSION["user_id"])) {
-    unset($_SESSION["user_id"]);
+if (isset($_SESSION["id_user"])) {
+    unset($_SESSION["id_user"]);
     session_regenerate_id(true);
-    ajouterFlash("succes", "La déconnexion a réussie.");
+    ajouterFlash("msg ok", "La déconnexion a réussie.");
     header("Location: connexion.php");
     exit;
 }
