@@ -147,5 +147,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <p><button type="submit">Enregistrer les modifications</button></p>
     </form>
+      <!-- Formulaire séparé pour supprimer : envoie l'id en POST à critique_supprimer.php -->
+    <form method="post" action="critique_supprimer.php"
+          onsubmit="return confirm('Supprimer définitivement cette critique ?');">
+        <input type="hidden" name="id" value="<?= (int) $id ?>">
+        <button type="submit" style="color:red;">Supprimer cette critique</button>
+    </form>
 </body>
 </html>
