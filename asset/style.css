@@ -1,0 +1,43 @@
+/* Thème général Revieweo */
+:root {
+    --primary-gold: #ffc107;
+    --dark-bg: #121212;
+    --card-bg: #1e1e1e;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #f4f6f9;
+    color: #212529;
+}
+
+/* Cartes de critiques musicales */
+.critique-card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: #ffffff;
+}
+
+.critique-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Mise en avant des critiques épinglées (Bonus) */
+.critique-epinglee {
+    border-left: 5px solid var(--primary-gold);
+    background-color: #fffdf5;
+}
+
+/* Bouton Like interactif */
+.btn-like {
+    border-radius: 20px;
+    transition: all 0.2s ease;
+}
+
+.btn-like.liked {
+    background-color: #dc3545;
+    color: #ffffff;
+    border-color: #dc3545;
+}
