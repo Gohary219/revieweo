@@ -56,6 +56,13 @@ SELECT c.*, u.pseudo
 FROM critique c
 INNER JOIN user u ON u.id_user = c.id_user 
 WHERE c.artiste = ?;   
-/* Renseigner une chaine de charactères, il n'y a pas d'id pour les artistes non plus */          
+/* Renseigner une chaine de charactères, il n'y a pas d'id pour les artistes non plus */  
+
+
+/* Sélectionner les données d'un utilisateur */
+
+SELECT u.*
+FROM user u 
+WHERE u.id_user = ?;
 
 
