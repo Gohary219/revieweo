@@ -48,6 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($donnees['titre'] === '' || $donnees['album'] === '' || $donnees['artiste'] === '') {
         $erreurs[] = 'Le titre, l\'album et l\'artiste sont obligatoires.';
     }
+    // [Intégration] la colonne titre de la base est limitée à 50 caractères (revieweo.sql) :
+    // sans ce contrôle, un titre plus long faisait échouer l'enregistrement.
+    if (mb_strlen($donnees['titre']) > 50) {
+        $erreurs[] = 'Le titre ne doit pas dépasser 50 caractères.';
+    }
     if ($donnees['contenu'] === '') {
         $erreurs[] = 'Le contenu de la critique est obligatoire.';
     }
@@ -124,7 +129,7 @@ require_once __DIR__ . '/includes/header.php';
         <form method="post" class="carte-retro p-4">
             <div class="mb-3">
                 <label for="titre" class="form-label fw-semibold">Titre de la critique</label>
-                <input type="text" id="titre" name="titre" class="form-control" required maxlength="150"
+                <input type="text" id="titre" name="titre" class="form-control" required maxlength="50"
                        value="<?= htmlspecialchars($donnees['titre']) ?>">
             </div>
             <div class="row">
