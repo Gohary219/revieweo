@@ -1,48 +1,27 @@
 <?php
 /**
- * includes/header.php
- * En-tête commun à toutes les pages : <head>, polices, Bootstrap, barre de navigation.
- * Le menu s'adapte au rôle de l'utilisateur connecté.
+ * vues/gabarit/entete.php — VUE : haut de toutes les pages publiques
+ * Responsable : Enayatullah GOHARY (chef de projet)
  *
- * Utilisation (après le traitement PHP de la page, avant le HTML) :
- *   $titrePage = 'Mon tableau de bord';           // facultatif
- *   require_once __DIR__ . '/includes/header.php';
- *   ... contenu de la page ...
- *   require_once __DIR__ . '/includes/footer.php';
+ * Affiché par afficherVue() (includes/controleur.php) avant la vue de la page.
+ * Contient le <head>, la barre de navigation (qui s'adapte au rôle) et les messages flash.
+ * Variable reçue : $titrePage (facultative) pour le titre de l'onglet.
  *
  * Thème « rétro vinyle 70s » :
- *   - polices Google : Shrikhand (titres groovy), Fraunces (sous-titres), DM Sans (texte) ;
- *   - mode clair / sombre : le choix est gardé dans le navigateur (localStorage).
- *     Le petit script dans <head> applique le thème AVANT l'affichage, pour éviter
- *     un flash blanc quand on est en mode sombre.
- *
- * Responsable : Enayatullah GOHARY (chef de projet)
+ *   - polices Google : Shrikhand (titres), Fraunces (sous-titres), DM Sans (texte) ;
+ *   - mode clair / sombre gardé dans le navigateur (localStorage). Le petit script du
+ *     <head> l'applique AVANT l'affichage, sinon la page clignoterait en blanc en mode sombre.
  */
 
-require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/design.php';
-
-$titrePage = isset($titrePage) ? $titrePage . ' – Revieweo' : 'Revieweo – le disquaire des critiques';
-
-// Page actuelle, pour mettre le bon lien du menu en surbrillance
+// Page actuelle, pour surligner le bon lien du menu (lienMenu() est dans includes/design.php)
 $pageActuelle = basename($_SERVER['SCRIPT_NAME'] ?? '');
-
-/**
- * Affiche un lien du menu, marqué "active" si c'est la page actuelle.
- */
-function lienMenu(string $fichier, string $libelle, string $icone, string $pageActuelle): string
-{
-    $actif = basename($fichier) === $pageActuelle ? ' active" aria-current="page' : '';
-    return '<li class="nav-item"><a class="nav-link' . $actif . '" href="' . BASE_URL . '/' . $fichier . '">'
-         . '<i class="bi ' . $icone . ' me-1"></i>' . $libelle . '</a></li>';
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($titrePage, ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= e(isset($titrePage) ? $titrePage . ' – Revieweo' : 'Revieweo – le disquaire des critiques') ?></title>
 
     <!-- Thème clair / sombre appliqué tout de suite (avant l'affichage de la page) -->
     <script>
@@ -66,7 +45,7 @@ function lienMenu(string $fichier, string $libelle, string $icone, string $pageA
     <link rel="stylesheet" href="<?= BASE_URL ?>/asset/style.css">
 </head>
 <!-- data-base : adresse du site, utilisée par asset/app.js pour les appels AJAX -->
-<body class="d-flex flex-column min-vh-100" data-base="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>">
+<body class="d-flex flex-column min-vh-100" data-base="<?= e(BASE_URL) ?>">
 
 <nav class="navbar navbar-expand-xl nav-retro sticky-top">
     <div class="container">
@@ -105,9 +84,9 @@ function lienMenu(string $fichier, string $libelle, string $icone, string $pageA
 
                 <?php if (estConnecte()): ?>
                     <span class="pastille-user" title="Connecté">
-                        <span class="avatar"><?= htmlspecialchars(initiale(pseudoActuel()), ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="avatar"><?= e(initiale(pseudoActuel())) ?></span>
                         <!-- le pseudo s'affiche à côté de la pastille sur les grands écrans -->
-                        <span class="d-xl-none d-xxl-inline"><?= htmlspecialchars(pseudoActuel(), ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="d-xl-none d-xxl-inline"><?= e(pseudoActuel()) ?></span>
                     </span>
                     <a class="btn btn-outline-retro btn-sm" href="<?= BASE_URL ?>/deconnexion.php">Déconnexion</a>
                 <?php else: ?>
@@ -122,3 +101,4 @@ function lienMenu(string $fichier, string $libelle, string $icone, string $pageA
 <div class="rayures-70" aria-hidden="true"></div>
 
 <main class="container my-4 flex-grow-1">
+<?php require RACINE . '/vues/partiels/messages.php'; ?>

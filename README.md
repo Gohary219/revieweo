@@ -80,40 +80,66 @@ Chaque rôle a accès aux fonctionnalités des rôles inférieurs.
 
 ---
 
-## Organisation des fichiers
+## Organisation des fichiers (architecture MVC)
+
+Le code suit le modèle **MVC** (Modèle – Vue – Contrôleur) : chaque partie a un seul rôle.
+
+| Partie | Où | Rôle |
+|---|---|---|
+| **Modèles** | `modeles/` | Toutes les requêtes SQL, rangées par table. Rien d'autre. |
+| **Vues** | `vues/` | Uniquement le HTML affiché. Aucune requête, aucun traitement. |
+| **Contrôleurs** | pages à la racine, `admin/`, `api/` | Vérifient les droits, lisent les formulaires, appellent les modèles, choisissent la vue. |
+
+Les adresses du site n'ont pas changé : on ouvre toujours `accueil.php`, `critique.php?id=5`, etc.
+Chaque contrôleur garde le nom de la page d'origine et le nom de son auteur en en-tête.
 
 ```
 revieweo/
-├── index.php                 Redirige vers accueil.php
-├── surprise.php              « Surprends-moi » : ouvre une critique au hasard
-├── accueil.php               Liste des critiques, filtres JS, tri, likes AJAX
-├── critique.php              Détail d'une critique, likes, commentaires
-├── inscription.php           Création de compte
-├── connexion.php             Connexion
-├── deconnexion.php           Déconnexion
-├── critique_form.php         Publier une critique              (rôle 2+)
-├── critique_modifier.php     Modifier une de ses critiques     (rôle 2+)
-├── critique_supprimer.php    Supprimer une de ses critiques    (rôle 2+)
-├── dashboard.php             Tableau de bord du critique       (rôle 2+)
-├── admin/                    Espace administrateur             (rôle 3)
-├── api/like_critique.php     Like / unlike en AJAX (réponse JSON)
-├── asset/
-│   ├── style.css             Feuille de style unique (complète Bootstrap)
-│   └── app.js                Filtrage dynamique, tri, likes AJAX
-├── config/auth_admin.php     Protection des pages admin (rôle 3)
+├── index.php                   Redirige vers accueil.php
+├── accueil.php                 Liste des critiques, filtres JS, tri, likes AJAX
+├── critique.php                Détail d'une critique, likes, commentaires
+├── inscription.php             Création de compte
+├── connexion.php               Connexion
+├── deconnexion.php             Déconnexion
+├── surprise.php                « Surprends-moi » : ouvre une critique au hasard
+├── critique_form.php           Publier une critique              (rôle 2+)
+├── critique_modifier.php       Modifier une critique             (rôle 2+, admin : toutes)
+├── critique_supprimer.php      Supprimer une critique            (rôle 2+, admin : toutes)
+├── dashboard.php               Tableau de bord du critique       (rôle 2+)
+├── admin/                      Contrôleurs de l'espace admin     (rôle 3)
+├── api/like_critique.php       Like / unlike en AJAX (réponse JSON)
+├── config/auth_admin.php       Démarrage + protection des pages admin
+│
+├── modeles/                    MODÈLES : les requêtes SQL
+│   ├── critique.php            Critiques (liste, détail, publier, modifier, supprimer, épingler)
+│   ├── utilisateur.php         Comptes (inscription, connexion, rôles)
+│   ├── genre.php               Genres musicaux
+│   ├── commentaire.php         Commentaires
+│   └── like.php                Likes
+│
+├── vues/                       VUES : le HTML
+│   ├── gabarit/                En-têtes et pieds de page (site et admin)
+│   ├── partiels/               Morceaux réutilisés (messages, erreurs, formulaire de critique)
+│   ├── admin/                  Vues de l'espace admin
+│   └── *.php                   Une vue par page (accueil, critique, connexion…)
+│
 ├── includes/
-│   ├── config.php            Constantes : base de données, rôles, BASE_URL
-│   ├── db.php                Connexion PDO unique ($pdo)
-│   ├── auth.php              Session + protection des pages par rôle
-│   ├── header.php            En-tête et menu communs
-│   ├── footer.php            Pied de page commun (+ zone des notifications)
-│   ├── design.php            Pochettes générées, mentions des notes, initiales
-│   ├── fonctions.php         Fonctions utilitaires (échappement, messages flash)
-│   └── notes.php             Affichage des notes en étoiles
-├── revieweo.sql              Création de la base + données de test
-├── ajout_albums.sql          60 albums supplémentaires (à importer après revieweo.sql)
-├── requetes.sql              Requêtes SQL utiles à l'équipe
-├── mcdappmusique.loo         MCD (logiciel Looping)
+│   ├── init.php                Démarrage commun : charge tout ce qui suit
+│   ├── config.php              Constantes : base de données, rôles, BASE_URL
+│   ├── db.php                  Connexion PDO unique ($pdo)
+│   ├── auth.php                Session + protection des pages par rôle
+│   ├── controleur.php          afficherVue(), rediriger(), afficherErreur()
+│   ├── design.php              Pochettes générées, mentions des notes, menus
+│   ├── fonctions.php           Échappement e(), messages flash
+│   └── notes.php               Affichage des notes en étoiles
+│
+├── asset/
+│   ├── style.css               Feuille de style unique (complète Bootstrap)
+│   └── app.js                  Filtres, recherche tolérante, tri, likes AJAX, thème
+├── revieweo.sql                Création de la base + données de test
+├── ajout_albums.sql            60 albums supplémentaires (à importer après revieweo.sql)
+├── requetes.sql                Requêtes SQL utiles à l'équipe
+├── mcdappmusique.loo           MCD (logiciel Looping)
 └── Cahier-des-charges.md
 ```
 
@@ -137,41 +163,44 @@ Correspondance avec les tables demandées par le sujet : `Like` → `liker`, `Cr
 `id_<table>` pour que les jointures soient plus lisibles. La table `commentaire` est un bonus.
 
 Les suppressions sont en cascade : supprimer un utilisateur supprime ses critiques, ses likes et ses commentaires.
+Les tables utilisent le moteur **InnoDB** (indiqué dans le script) : c'est lui qui applique les clés étrangères,
+les suppressions en cascade et les transactions. Le moteur par défaut de WampServer (MyISAM) les ignorerait.
 
 ---
 
 ## Pour les développeurs
 
-### Connexion à la base
+### Écrire une page : le contrôleur
+
+Un contrôleur commence toujours par la même ligne, puis appelle les modèles et termine par une vue :
 
 ```php
-require_once __DIR__ . '/includes/db.php';   // donne la variable $pdo
+<?php
+require_once __DIR__ . '/includes/init.php';   // base, modèles, session : tout est chargé
+exigerRole(ROLE_CRITIQUE);                      // facultatif : protège la page
+
+$critiques = listerCritiquesDeAuteur($pdo, userId());   // MODÈLE : la requête SQL
+
+afficherVue('dashboard', [                      // VUE : vues/dashboard.php
+    'titrePage' => 'Mon tableau de bord',
+    'critiques' => $critiques,                  // devient $critiques dans la vue
+]);
 ```
 
-### Protéger une page
+Pour l'espace admin : `require_once __DIR__ . '/../config/auth_admin.php';` et `afficherVue('admin/genres', [...], 'admin');`.
 
-```php
-require_once __DIR__ . '/includes/auth.php';
-exigerRole(ROLE_CRITIQUE);   // ROLE_UTILISATEUR, ROLE_CRITIQUE ou ROLE_ADMIN
-```
+### Outils disponibles
 
-Fonctions disponibles : `estConnecte()`, `userId()`, `pseudoActuel()`, `roleActuel()`, `estCritique()`, `estAdmin()`, `exigerRole()`, `exigerConnexion()`, `connecterUtilisateur($user)`, `deconnecterUtilisateur()`.
+- **Droits** (`includes/auth.php`) : `estConnecte()`, `userId()`, `pseudoActuel()`, `roleActuel()`, `estCritique()`, `estAdmin()`, `peutGererCritique($idAuteur)`, `exigerRole($role)`.
+- **Contrôleurs** (`includes/controleur.php`) : `afficherVue()`, `rediriger('page.php')`, `afficherErreur(404, 'message')`, `estEnvoiFormulaire()`.
+- **Messages** (`includes/fonctions.php`) : `ajouterFlash('msg ok', 'Enregistré !')` ; le message s'affiche tout seul sur la page suivante.
+- **Affichage** : `e($texte)` pour tout texte affiché, `afficherEtoiles($note)`, `pochette($album, $artiste)`, `mentionNote($note)`.
 
-La session suit un format commun :
+### Règles suivies dans tout le projet
 
-```php
-$_SESSION['id_user'] = 5;
-$_SESSION['user']    = ['id' => 5, 'id_user' => 5, 'pseudo' => 'Ethan', 'role' => 2];
-```
-
-### Utiliser le header et le footer communs
-
-```php
-$titrePage = 'Mon tableau de bord';
-require_once __DIR__ . '/includes/header.php';
-// ... contenu de la page ...
-require_once __DIR__ . '/includes/footer.php';
-```
+- Une action qui modifie la base passe par un **formulaire POST**, jamais par un lien.
+- Après un formulaire réussi, on **redirige** (Post/Redirect/Get) : actualiser la page ne renvoie pas l'action.
+- Le SQL n'est écrit **que dans `modeles/`**, le HTML **que dans `vues/`**.
 
 ### Sécurité
 

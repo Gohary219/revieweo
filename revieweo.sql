@@ -6,6 +6,10 @@ USE revieweo;
 
 -- ---------------------------------------------------------------------
 -- Structure
+-- [Intégration] ENGINE=InnoDB ajouté sur chaque table : sans lui, WampServer crée des tables
+-- MyISAM (son moteur par défaut), qui ignorent les clés étrangères et les transactions.
+-- Résultat : supprimer une critique laissait ses likes, genres et commentaires en base
+-- (les ON DELETE CASCADE ne s'appliquaient pas) et l'annulation (rollBack) ne marchait pas.
 -- ---------------------------------------------------------------------
 
 CREATE TABLE user (
@@ -18,7 +22,7 @@ CREATE TABLE user (
        [Intégration] Corrigé : la version précédente utilisait 1 = admin et 3 = utilisateur, à l'inverse du cahier des charges. */
     CONSTRAINT uq_utilisateur_email UNIQUE (email),
     CONSTRAINT uq_utilisateur_pseudo UNIQUE (pseudo)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE critique (
     id_critique INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -35,13 +39,13 @@ CREATE TABLE critique (
         REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT chk_critique_note CHECK (note > 0 AND note < 6)          
     /* Une note va de 1 à 5 étoiles donc doit être comprise entre 0 et 6 */
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE categorie (
     id_categorie INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(50) NOT NULL,
     CONSTRAINT uq_categorie_nom UNIQUE (nom)
-);
+) ENGINE=InnoDB;
 
 /* Table associative pour définir l'appartenance d'une critique à sa catégorie */
 CREATE TABLE appartenir (
@@ -54,7 +58,7 @@ CREATE TABLE appartenir (
     /* Si une catégorie est supprimée alors la critique ne peut plus faire partie de cette catégorie */
     CONSTRAINT fk_appartenir_categorie FOREIGN KEY (id_categorie)
         REFERENCES categorie(id_categorie) ON DELETE CASCADE ON UPDATE CASCADE
-);
+) ENGINE=InnoDB;
 
 /* Table associative entre un utilisateur et  */
 CREATE TABLE liker (
@@ -66,7 +70,7 @@ CREATE TABLE liker (
         REFERENCES user(id_user) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_liker_critique FOREIGN KEY (id_critique)
         REFERENCES critique(id_critique) ON DELETE CASCADE ON UPDATE CASCADE
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE commentaire (
     id_commentaire INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -80,7 +84,7 @@ CREATE TABLE commentaire (
     /* Si une critique est supprimmée, les commentaires de celle-ci sont supprimmées aussi */
     CONSTRAINT fk_commentaire_critique FOREIGN KEY (id_critique)
         REFERENCES critique(id_critique) ON DELETE CASCADE ON UPDATE CASCADE
-);
+) ENGINE=InnoDB;
  
 -- [Intégration] Rôles inversés pour respecter le cahier des charges : 3 = admin, 2 = critique, 1 = utilisateur.
 INSERT INTO user (id_user, pseudo, email, password, role) VALUES

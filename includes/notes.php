@@ -4,7 +4,7 @@
  * Auteur : Ethan ROUSSEAU-FILIPPINI
  *
  * Exemple : afficherEtoiles(4) affiche ★★★★☆ 4/5
- * Utilisé par accueil.php et critique.php. Styles : .note-etoiles dans asset/style.css.
+ * Utilisé par les vues vues/accueil.php et vues/critique.php. Styles : .note-etoiles dans asset/style.css.
  *
  * [Intégration] Code inchangé, seuls les commentaires ont été ajoutés.
  */
