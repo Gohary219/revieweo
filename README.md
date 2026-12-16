@@ -41,6 +41,7 @@ Le support de présentation et la préparation de la soutenance sont faits par t
 - **Étoiles cliquables** pour noter, avec la mention du cahier des charges (Excellent, Très bon, Mitigé…).
 - **Explosion de cœurs** quand on like, **notifications animées**, bouton **« Surprends-moi »** (critique au hasard).
 - Raccourci clavier : **« / »** place le curseur dans la recherche.
+- **Recherche tolérante** : insensible aux accents et aux majuscules, mots dans n'importe quel ordre, petites fautes de frappe acceptées (« edite piaf » trouve *Édith Piaf*).
 - Responsive (téléphone, tablette, ordinateur) et respect du réglage « réduire les animations ».
 
 ---
@@ -55,6 +56,7 @@ Le support de présentation et la préparation de la soutenance sont faits par t
 2. Démarrer WampServer, ouvrir **phpMyAdmin** (`http://localhost/phpmyadmin`).
 3. Importer le fichier **`revieweo.sql`** (onglet *Importer*).
    Le script crée lui-même la base `revieweo`, ses tables et les données de test.
+   Importer ensuite **`ajout_albums.sql`** (60 albums classiques français, américains et de la nouvelle génération, avec leurs critiques, genres et likes). Ce fichier peut être importé plusieurs fois sans créer de doublons.
 4. Si besoin, adapter les identifiants MySQL dans **`includes/config.php`** (par défaut : `root`, sans mot de passe).
 5. Ouvrir le site : `http://localhost/revieweo/accueil.php`
    (le chemin dépend du dossier choisi dans `www`, le site s'adapte automatiquement).
@@ -109,6 +111,7 @@ revieweo/
 │   ├── fonctions.php         Fonctions utilitaires (échappement, messages flash)
 │   └── notes.php             Affichage des notes en étoiles
 ├── revieweo.sql              Création de la base + données de test
+├── ajout_albums.sql          60 albums supplémentaires (à importer après revieweo.sql)
 ├── requetes.sql              Requêtes SQL utiles à l'équipe
 ├── mcdappmusique.loo         MCD (logiciel Looping)
 └── Cahier-des-charges.md

@@ -101,22 +101,77 @@ document.addEventListener('DOMContentLoaded', () => {
     const msgVide     = document.getElementById('aucun-resultat');
     const compteur    = document.getElementById('compteur-resultats');
 
+    // ---------------------------------------------------------
+    // [Intégration] Recherche « tolérante »
+    // ---------------------------------------------------------
+    /**
+     * Met un texte sous une forme comparable : minuscules, sans accents,
+     * apostrophes et ponctuation remplacées par des espaces.
+     * Exemple : "Édith Piaf – L'Olympia" -> "edith piaf l olympia"
+     */
+    function normaliser(texte) {
+        return (texte || '')
+            .toLowerCase()
+            .normalize('NFD').replace(/[̀-ͯ]/g, '') // é -> e, ç -> c...
+            .replace(/[^a-z0-9]+/g, ' ')                      // ponctuation -> espace
+            .trim();
+    }
+
+    /**
+     * Distance de Levenshtein : nombre minimal de lettres à ajouter, supprimer ou
+     * remplacer pour passer d'un mot à l'autre. "edite" -> "edith" = 1.
+     */
+    function distance(a, b) {
+        const ligne = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+            let precedent = ligne[0];
+            ligne[0] = i;
+            for (let j = 1; j <= b.length; j++) {
+                const temp = ligne[j];
+                ligne[j] = Math.min(
+                    ligne[j] + 1,                                   // suppression
+                    ligne[j - 1] + 1,                               // ajout
+                    precedent + (a[i - 1] === b[j - 1] ? 0 : 1)     // remplacement
+                );
+                precedent = temp;
+            }
+        }
+        return ligne[b.length];
+    }
+
+    /**
+     * Un mot cherché "correspond" à la carte si :
+     *  - il apparaît tel quel dans le texte (même en début de mot : "gainsbour") ;
+     *  - ou s'il ressemble à un mot de la carte, à une faute de frappe près
+     *    (1 faute pour un mot de 4 à 6 lettres, 2 fautes à partir de 7 lettres).
+     */
+    function motCorrespond(mot, texteCarte, motsCarte) {
+        if (texteCarte.includes(mot)) return true;
+        if (mot.length < 4) return false; // trop court pour deviner une faute
+        const tolerance = mot.length >= 7 ? 2 : 1;
+        return motsCarte.some(m => Math.abs(m.length - mot.length) <= tolerance
+                                && distance(mot, m) <= tolerance);
+    }
+
     function filtrerCritiques() {
-        const texte = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        // [Intégration] la recherche est découpée en mots : chaque mot doit être trouvé,
+        // dans n'importe quel ordre ("piaf edith" trouve "Édith Piaf").
+        const motsCherches = searchInput ? normaliser(searchInput.value).split(' ').filter(Boolean) : [];
         const genre = genreSelect ? genreSelect.value.toLowerCase() : '';
         const noteMin = noteSelect ? parseInt(noteSelect.value, 10) || 0 : 0;
 
         let visibles = 0;
 
         cartes.forEach(carte => {
-            const titre   = (carte.dataset.titre || '').toLowerCase();
-            const artiste = (carte.dataset.artiste || '').toLowerCase();
+            // Texte de la carte : titre de la critique + album + artiste, déjà normalisé
+            const texteCarte = normaliser((carte.dataset.titre || '') + ' ' + (carte.dataset.artiste || ''));
+            const motsCarte  = texteCarte.split(' ');
             // [Intégration] les genres sont découpés ("Rap, Jazz" -> ["rap", "jazz"]) pour
             // une comparaison exacte : sinon choisir "Rock" affichait aussi "Pop-Rock".
             const genres  = (carte.dataset.genres || '').toLowerCase().split(',').map(g => g.trim());
             const note    = parseInt(carte.dataset.note, 10) || 0;
 
-            const matchTexte = titre.includes(texte) || artiste.includes(texte);
+            const matchTexte = motsCherches.every(mot => motCorrespond(mot, texteCarte, motsCarte));
             const matchGenre = genre === '' || genres.includes(genre);
             const matchNote  = note >= noteMin;
 
