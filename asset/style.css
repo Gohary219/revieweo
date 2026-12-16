@@ -1,0 +1,1317 @@
+/* =====================================================================
+   asset/style.css — Thème « rétro vinyle 70s » du site Revieweo
+   Chargée sur toutes les pages (includes/header.php et admin/header_admin.php),
+   en complément de Bootstrap 5.
+
+   Base d'origine : thème et cartes de David MOUPAYA LAFOUMOU, styles des pages
+   publiques d'Ethan ROUSSEAU-FILIPPINI (repris et adaptés ci-dessous).
+   [Intégration] Refonte visuelle « disquaire des années 70 » par le chef de projet.
+
+   SOMMAIRE
+     1.  Couleurs et polices (variables) — mode clair et mode sombre
+     2.  Bases : fond, grain de papier, titres
+     3.  Boutons rétro
+     4.  Barre de navigation, logo, bandes 70s, pied de page
+     5.  Accueil : bannière avec platine animée
+     6.  Filtres (boutons de catégorie + barre de recherche)
+     7.  Cartes de critiques + pochettes générées + vinyle
+     8.  Note en étoiles, mention, bouton like et son explosion de cœurs
+     9.  Page de détail d'une critique et commentaires
+     10. Formulaires (connexion, inscription, critique) + étoiles cliquables
+     11. Tableaux de bord et espace admin
+     12. Notifications (toasts)
+     13. Animations d'apparition + accessibilité (mouvement réduit)
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. COULEURS ET POLICES
+   Toutes les couleurs du site sont ici : pour changer l'ambiance, il suffit
+   de modifier ces variables.
+   ===================================================================== */
+:root {
+    /* Palette 70s (identique en clair et en sombre) */
+    --orange:   #e4572e;
+    --moutarde: #f0a202;
+    --rouille:  #a63d1f;
+    --brun:     #5b3a29;
+    --sarcelle: #1f7a6d;
+    --rose:     #e07a8b;
+    --olive:    #8a8d2f;
+
+    /* Polices */
+    --police-groovy: 'Shrikhand', 'Fraunces', serif;   /* logo et grands titres */
+    --police-titre:  'Fraunces', Georgia, serif;       /* sous-titres */
+    --police-texte:  'DM Sans', system-ui, sans-serif; /* texte courant */
+
+    --rayon: 18px;          /* arrondi des cartes */
+    --transition: .25s cubic-bezier(.34, 1.56, .64, 1); /* petit rebond */
+}
+
+/* Mode clair : « disquaire en plein jour » (papier crème, encre brune) */
+[data-bs-theme="light"] {
+    --fond:        #f4e4c1;
+    --papier:      #fff6e3;
+    --encre:       #3a2117;
+    --encre-douce: #7a5a48;
+    --ligne:       #e1c89a;
+    --ombre-dure:  #3a2117;
+    --ombre-douce: 0 14px 30px -14px rgba(58, 33, 23, .45);
+    --grain-opacite: .07;
+}
+
+/* Mode sombre : « disquaire la nuit » (bois sombre, lumière chaude) */
+[data-bs-theme="dark"] {
+    --fond:        #1b130e;
+    --papier:      #2a1d16;
+    --encre:       #f6e7c8;
+    --encre-douce: #c9ad8c;
+    --ligne:       #4a3428;
+    --ombre-dure:  #0d0907;
+    --ombre-douce: 0 14px 30px -14px rgba(0, 0, 0, .8);
+    --grain-opacite: .05;
+}
+
+/* On branche les variables de Bootstrap sur notre palette,
+   pour que ses composants (cartes, tableaux, formulaires) suivent le thème. */
+[data-bs-theme] {
+    --bs-body-bg: var(--fond);
+    --bs-body-color: var(--encre);
+    --bs-body-font-family: var(--police-texte);
+    --bs-border-color: var(--ligne);
+    --bs-secondary-color: var(--encre-douce);
+    --bs-emphasis-color: var(--encre);
+    --bs-link-color: var(--rouille);
+    --bs-link-color-rgb: 166, 61, 31;
+    --bs-link-hover-color: var(--orange);
+    --bs-link-hover-color-rgb: 228, 87, 46;
+    --bs-tertiary-bg: var(--papier);
+    --bs-secondary-bg: var(--papier);
+}
+
+[data-bs-theme="dark"] {
+    --bs-link-color: var(--moutarde);
+    --bs-link-color-rgb: 240, 162, 2;
+}
+
+
+/* =====================================================================
+   2. BASES
+   ===================================================================== */
+body {
+    font-family: var(--police-texte);
+    background-color: var(--fond);
+    color: var(--encre);
+    transition: background-color .4s ease, color .4s ease;
+}
+
+/* Grain de papier par-dessus toute la page (bruit SVG très léger) */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: var(--grain-opacite);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
+    font-family: var(--police-titre);
+    font-weight: 800;
+    color: var(--encre);
+    letter-spacing: -.01em;
+}
+
+.titre-groovy {
+    font-family: var(--police-groovy);
+    font-weight: 400;
+    letter-spacing: .01em;
+}
+
+.text-muted, .text-body-secondary { color: var(--encre-douce) !important; }
+
+::selection { background: var(--moutarde); color: #3a2117; }
+
+
+/* =====================================================================
+   3. BOUTONS RÉTRO
+   Effet « autocollant » : bordure épaisse + ombre décalée qui s'écrase au clic.
+   ===================================================================== */
+.btn-retro,
+.btn-outline-retro,
+.btn-theme {
+    font-weight: 700;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ombre-dure);
+    transition: transform var(--transition), box-shadow var(--transition), background-color .2s;
+}
+
+.btn-retro { background: var(--orange); color: #fff6e3; }
+.btn-retro:hover,
+.btn-retro:focus-visible { background: var(--rouille); color: #fff6e3; }
+
+.btn-retro-moutarde { background: var(--moutarde); color: #3a2117; }
+.btn-retro-moutarde:hover,
+.btn-retro-moutarde:focus-visible { background: #ffb81f; color: #3a2117; }
+
+.btn-outline-retro { background: var(--papier); color: var(--encre); }
+.btn-outline-retro:hover,
+.btn-outline-retro:focus-visible { background: var(--fond); color: var(--encre); }
+
+.btn-retro:hover, .btn-outline-retro:hover, .btn-theme:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ombre-dure);
+}
+
+.btn-retro:active, .btn-outline-retro:active, .btn-theme:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ombre-dure);
+}
+
+/* Les boutons Bootstrap déjà utilisés par l'équipe prennent aussi le style rétro */
+.btn-warning {
+    --bs-btn-bg: var(--moutarde);
+    --bs-btn-border-color: var(--ombre-dure);
+    --bs-btn-color: #3a2117;
+    --bs-btn-hover-bg: #ffb81f;
+    --bs-btn-hover-border-color: var(--ombre-dure);
+    --bs-btn-hover-color: #3a2117;
+    --bs-btn-active-bg: var(--orange);
+    border-width: 2px;
+    box-shadow: 3px 3px 0 var(--ombre-dure);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--sarcelle);
+    --bs-btn-border-color: var(--sarcelle);
+    --bs-btn-hover-bg: var(--sarcelle);
+    --bs-btn-hover-border-color: var(--sarcelle);
+    --bs-btn-active-bg: var(--sarcelle);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--rouille);
+    --bs-btn-border-color: var(--rouille);
+    --bs-btn-hover-bg: var(--rouille);
+    --bs-btn-hover-border-color: var(--rouille);
+}
+
+[data-bs-theme="dark"] .btn-outline-danger { --bs-btn-color: var(--rose); --bs-btn-border-color: var(--rose); }
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--encre-douce);
+    --bs-btn-border-color: var(--ligne);
+    --bs-btn-hover-bg: var(--encre-douce);
+    --bs-btn-hover-border-color: var(--encre-douce);
+    --bs-btn-hover-color: var(--papier);
+}
+
+/* Bouton clair / sombre : affiche la lune en mode clair, le soleil en mode sombre */
+.btn-theme {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    background: var(--papier);
+    color: var(--encre);
+}
+.btn-theme .icone-clair { display: none; color: var(--moutarde); }
+[data-bs-theme="dark"] .btn-theme .icone-clair { display: inline; }
+[data-bs-theme="dark"] .btn-theme .icone-sombre { display: none; }
+
+
+/* =====================================================================
+   4. NAVIGATION, LOGO, BANDES 70s, PIED DE PAGE
+   ===================================================================== */
+.nav-retro {
+    background: var(--papier);
+    padding-block: .7rem;
+}
+
+.nav-retro .nav-link,
+.nav-retro .btn,
+.navbar.bg-dark .nav-link,
+.navbar.bg-dark .btn,
+.navbar.bg-dark .navbar-text { white-space: nowrap; }
+
+.nav-retro .nav-link {
+    font-weight: 700;
+    color: var(--encre);
+    border-radius: 999px;
+    padding-inline: .9rem !important;
+    transition: background-color .2s, color .2s;
+}
+.nav-retro .nav-link:hover { background: var(--fond); color: var(--rouille); }
+.nav-retro .nav-link.active { background: var(--encre); color: var(--papier); }
+
+[data-bs-theme="light"] .navbar-toggler { border: 2px solid var(--encre); }
+
+/* Logo : un petit disque qui tourne + le nom en police groovy */
+.logo-retro {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-family: var(--police-groovy);
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--orange) !important;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 var(--ombre-dure);
+}
+.logo-retro-petit { font-size: 1.35rem; }
+
+.logo-disque {
+    width: 1.3em;
+    height: 1.3em;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, var(--papier) 0 9%, var(--moutarde) 10% 32%, transparent 33%),
+        repeating-radial-gradient(circle, #1d1d1d 0 2px, #2e2e2e 2px 4px);
+    box-shadow: 2px 2px 0 var(--ombre-dure);
+    animation: tourner 3.5s linear infinite;
+}
+
+/* Les fameuses bandes de couleur des années 70 */
+.rayures-70 {
+    height: 16px;
+    background: linear-gradient(to bottom,
+        var(--moutarde) 0 25%, var(--orange) 25% 50%, var(--rouille) 50% 75%, var(--brun) 75% 100%);
+}
+
+.footer-retro {
+    background: var(--papier);
+    color: var(--encre-douce);
+    font-size: .9rem;
+}
+
+
+/* =====================================================================
+   5. ACCUEIL : BANNIÈRE AVEC PLATINE ANIMÉE
+   ===================================================================== */
+.hero-banner {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    gap: 2rem;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    border: 3px solid var(--ombre-dure);
+    border-radius: 28px;
+    background: var(--papier);
+    box-shadow: 8px 8px 0 var(--ombre-dure);
+    text-align: left;
+}
+
+/* Soleil couchant 70s derrière le texte */
+.hero-banner::before {
+    content: "";
+    position: absolute;
+    width: 620px;
+    height: 620px;
+    right: -160px;
+    bottom: -330px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, var(--moutarde) 0 9deg, transparent 9deg 18deg);
+    opacity: .22;
+    animation: tourner 60s linear infinite;
+}
+
+.hero-texte { position: relative; z-index: 1; }
+
+.hero-surtitre {
+    display: inline-block;
+    margin-bottom: .8rem;
+    padding: .25rem .8rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 999px;
+    background: var(--moutarde);
+    color: #3a2117;
+    font-weight: 700;
+    font-size: .85rem;
+    transform: rotate(-2deg);
+}
+
+.hero-titre {
+    font-family: var(--police-groovy);
+    font-weight: 400;
+    font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+    line-height: 1.05;
+    color: var(--orange);
+    text-shadow: 3px 3px 0 var(--ombre-dure);
+    margin-bottom: 1rem;
+}
+
+.hero-sous-titre {
+    font-size: 1.1rem;
+    color: var(--encre-douce);
+    max-width: 34rem;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+.hero-stats strong {
+    display: block;
+    font-family: var(--police-groovy);
+    font-weight: 400;
+    font-size: 1.9rem;
+    color: var(--sarcelle);
+    line-height: 1;
+}
+[data-bs-theme="dark"] .hero-stats strong { color: var(--moutarde); }
+.hero-stats span { font-size: .85rem; color: var(--encre-douce); }
+
+/* La platine : socle en bois, disque qui tourne, bras de lecture */
+.platine {
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    width: min(320px, 100%);
+    aspect-ratio: 1.1;
+    border: 3px solid var(--ombre-dure);
+    border-radius: 24px;
+    background: linear-gradient(145deg, #8b5a3c, #5b3a29);
+    box-shadow: 6px 6px 0 var(--ombre-dure), inset 0 0 0 8px rgba(255, 255, 255, .06);
+}
+
+.platine-disque {
+    position: absolute;
+    left: 8%;
+    top: 9%;
+    width: 72%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #fff6e3 0 3%, var(--orange) 3.5% 18%, var(--moutarde) 18.5% 22%, transparent 22.5%),
+        repeating-radial-gradient(circle, #151515 0 2px, #262626 2px 4px);
+    box-shadow: 0 0 0 6px #2b1a12, 0 10px 20px rgba(0, 0, 0, .4);
+    animation: tourner 4s linear infinite;
+}
+
+/* Reflet de lumière sur le disque (il ne tourne pas, comme un vrai reflet) */
+.platine-disque::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, transparent 0 20%, rgba(255, 255, 255, .18) 25%, transparent 30% 70%, rgba(255, 255, 255, .12) 75%, transparent 80%);
+    animation: tourner 4s linear infinite reverse;
+}
+
+.platine-bras {
+    position: absolute;
+    right: 9%;
+    top: 10%;
+    width: 10px;
+    height: 58%;
+    border-radius: 6px;
+    background: linear-gradient(#e9e1d0, #b9ae98);
+    transform-origin: top center;
+    transform: rotate(24deg);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, .3);
+    animation: bras 6s ease-in-out infinite;
+}
+.platine-bras::before { /* pivot */
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, #6d6455 0 30%, #d6ccb6 32%);
+    border: 2px solid #3a2117;
+}
+.platine-bras::after { /* tête de lecture */
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: -6px;
+    width: 22px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--moutarde);
+    border: 2px solid #3a2117;
+}
+
+/* Petites barres d'égaliseur qui dansent */
+.egaliseur {
+    position: absolute;
+    right: 9%;
+    bottom: 9%;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 34px;
+}
+.egaliseur span {
+    width: 7px;
+    border-radius: 3px;
+    background: var(--moutarde);
+    animation: egaliseur 1s ease-in-out infinite;
+}
+.egaliseur span:nth-child(2) { animation-delay: -.2s; background: var(--orange); }
+.egaliseur span:nth-child(3) { animation-delay: -.5s; background: var(--rose); }
+.egaliseur span:nth-child(4) { animation-delay: -.7s; background: var(--sarcelle); }
+
+@media (max-width: 767.98px) {
+    .hero-banner { grid-template-columns: 1fr; padding: 1.75rem; }
+    .platine { width: 230px; }
+}
+
+
+/* =====================================================================
+   6. FILTRES
+   ===================================================================== */
+/* Boutons de catégorie (Ethan) : pastilles rondes */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.chip {
+    padding: .35rem .95rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 999px;
+    background: var(--papier);
+    color: var(--encre);
+    font-weight: 700;
+    font-size: .85rem;
+    text-decoration: none;
+    transition: transform var(--transition), background-color .2s;
+}
+.chip:hover { transform: translateY(-2px) rotate(-1deg); background: var(--moutarde); color: #3a2117; }
+.chip.actif { background: var(--orange); color: #fff6e3; }
+
+/* Barre de recherche / genre / note / tri (David) */
+.panneau-filtres {
+    margin-bottom: 2rem;
+    padding: 1.1rem 1.25rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: var(--rayon);
+    background: var(--papier);
+    box-shadow: 4px 4px 0 var(--ombre-dure);
+}
+
+.panneau-filtres .form-label {
+    font-family: var(--police-titre);
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--encre-douce);
+}
+
+.compteur-resultats {
+    font-weight: 700;
+    color: var(--encre-douce);
+    margin-bottom: 1rem;
+}
+
+
+/* =====================================================================
+   7. CARTES DE CRITIQUES + POCHETTES + VINYLE
+   ===================================================================== */
+.grille-critiques {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.75rem;
+}
+
+/* Carte « autocollant » (classe .critique d'Ethan) */
+.critique {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: var(--rayon);
+    background: var(--papier);
+    box-shadow: 5px 5px 0 var(--ombre-dure);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.grille-critiques .critique:hover {
+    transform: translate(-3px, -4px) rotate(-.4deg);
+    box-shadow: 9px 10px 0 var(--ombre-dure);
+}
+
+/* Critique épinglée : fond moutarde léger + autocollant « Coup de cœur » */
+.critique.epingle { background: linear-gradient(160deg, rgba(240, 162, 2, .22), var(--papier) 45%); }
+
+.badge-epingle {
+    position: absolute;
+    top: -12px;
+    right: 14px;
+    z-index: 3;
+    padding: .25rem .7rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 999px;
+    background: var(--moutarde);
+    color: #3a2117;
+    font-weight: 700;
+    font-size: .78rem;
+    transform: rotate(4deg);
+    box-shadow: 2px 2px 0 var(--ombre-dure);
+}
+
+/* --- Pochette d'album générée (voir includes/design.php) --- */
+/* Dans la grille, la pochette laisse passer les clics vers le lien de la carte */
+.grille-critiques .pochette-zone { pointer-events: none; }
+
+.pochette-zone {
+    position: relative;
+    width: 78%;
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+}
+
+.pochette {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: .9rem;
+    overflow: hidden;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 10px;
+    background-color: var(--c1);
+    box-shadow: 3px 3px 0 var(--ombre-dure);
+    color: #fff6e3;
+}
+
+/* Les 4 motifs 70s, construits uniquement avec des dégradés CSS */
+.motif-soleil {
+    background: repeating-conic-gradient(from -90deg at 50% 115%, var(--c1) 0 8deg, var(--c2) 8deg 16deg);
+}
+.motif-rayures {
+    background: linear-gradient(180deg,
+        var(--c1) 0 30%, var(--c2) 30% 42%, var(--c3) 42% 54%, var(--c2) 54% 66%, var(--c1) 66% 100%);
+}
+.motif-cercles {
+    background: repeating-radial-gradient(circle at 75% 25%, var(--c2) 0 14px, var(--c1) 14px 28px, var(--c3) 28px 42px);
+}
+.motif-arc {
+    background:
+        radial-gradient(circle at 50% 105%, var(--c3) 0 22%, var(--c2) 22% 36%, var(--brun) 36% 50%, transparent 50%),
+        var(--c1);
+}
+
+/* Texte sur la pochette, avec un bandeau pour rester lisible sur tous les motifs */
+.pochette-artiste,
+.pochette-album {
+    position: relative;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: .1rem .45rem;
+    background: rgba(29, 18, 12, .82);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+.pochette-artiste { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.pochette-album   { margin-top: .25rem; font-family: var(--police-groovy); font-size: 1.05rem; line-height: 1.15; }
+
+/* Le vinyle caché derrière la pochette */
+.vinyle {
+    position: absolute;
+    z-index: 1;
+    top: 4%;
+    left: 4%;
+    width: 92%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #141414 0 2px, #272727 2px 4px);
+    box-shadow: 2px 2px 0 var(--ombre-dure);
+    transition: transform .6s cubic-bezier(.34, 1.4, .64, 1);
+}
+
+.vinyle-etiquette {
+    position: absolute;
+    inset: 33%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff6e3 0 9%, var(--c2) 10% 100%);
+    border: 3px solid var(--c1);
+}
+
+/* Au survol de la carte : le disque sort de la pochette et tourne */
+.critique:hover .vinyle,
+.critique:focus-within .vinyle {
+    transform: translateX(28%) rotate(220deg);
+}
+
+/* Grande pochette (page de détail) : le disque est sorti et tourne en continu */
+.pochette-lg { width: 82%; max-width: 360px; margin-bottom: 0; }
+.pochette-lg .pochette-album { font-size: 1.6rem; }
+.pochette-lg .vinyle {
+    transform: translateX(26%);
+}
+.pochette-lg .vinyle-etiquette { animation: tourner 3s linear infinite; }
+
+/* --- Contenu de la carte --- */
+.critique-tete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.critique h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.critique h2 { margin: 0; font-size: 1.2rem; line-height: 1.25; }
+
+.critique h2 a {
+    color: var(--encre);
+    text-decoration: none;
+    background-image: linear-gradient(var(--moutarde), var(--moutarde));
+    background-size: 0 35%;
+    background-position: 0 90%;
+    background-repeat: no-repeat;
+    transition: background-size .3s ease;
+}
+.critique h2 a:hover { background-size: 100% 35%; }
+
+/* Lien qui rend toute la carte cliquable (le like reste cliquable au-dessus) */
+.critique h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+.critique .btn-like,
+.critique .genres-carte a { position: relative; z-index: 2; }
+
+.meta {
+    margin: .3rem 0 .6rem;
+    color: var(--encre-douce);
+    font-weight: 500;
+    font-size: .92rem;
+}
+
+.extrait {
+    flex-grow: 1;
+    margin: .6rem 0 1rem;
+    line-height: 1.55;
+    color: var(--encre);
+    opacity: .9;
+}
+
+.genres-carte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-bottom: .8rem;
+}
+
+.genre-etiquette {
+    padding: .1rem .55rem;
+    border: 1.5px solid var(--ligne);
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--encre-douce);
+    background: var(--fond);
+}
+
+.pied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem .9rem;
+    padding-top: .8rem;
+    border-top: 2px dashed var(--ligne);
+    font-size: .82rem;
+    color: var(--encre-douce);
+}
+
+/* Pastille ronde avec l'initiale du pseudo */
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 50%;
+    background: var(--sarcelle);
+    color: #fff6e3;
+    font-family: var(--police-groovy);
+    font-size: .9rem;
+    line-height: 1;
+}
+
+.auteur { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; color: var(--encre); }
+
+.pastille-user {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-weight: 700;
+    color: var(--encre);
+}
+
+.vide {
+    text-align: center;
+    color: var(--encre-douce);
+    margin: 2.5rem 0;
+    font-family: var(--police-titre);
+    font-size: 1.15rem;
+}
+
+.messages-page .msg { margin-bottom: 1rem; }
+
+
+/* =====================================================================
+   8. ÉTOILES, MENTION, BOUTON LIKE + EXPLOSION DE CŒURS
+   ===================================================================== */
+.note-etoiles {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.etoiles {
+    color: var(--moutarde);
+    font-size: 1.15rem;
+    letter-spacing: .05em;
+    text-shadow: 1px 1px 0 var(--ombre-dure);
+}
+
+.note-valeur {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--encre-douce);
+}
+
+/* Mention du cahier des charges (Excellent, Très bon…) */
+.mention {
+    display: inline-block;
+    padding: .1rem .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    color: #fff6e3;
+    background: var(--encre-douce);
+}
+.mention-5 { background: var(--sarcelle); }
+.mention-4 { background: var(--olive); }
+.mention-3 { background: var(--moutarde); color: #3a2117; }
+.mention-2 { background: var(--orange); }
+.mention-1 { background: var(--rouille); }
+
+/* Bouton like (David) */
+.btn-like {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .85rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 999px;
+    background: var(--papier);
+    color: var(--rouille);
+    font-weight: 700;
+    box-shadow: 2px 2px 0 var(--ombre-dure);
+    transition: transform var(--transition), background-color .2s, color .2s;
+}
+[data-bs-theme="dark"] .btn-like { color: var(--rose); }
+.btn-like:hover { transform: scale(1.06); color: var(--rouille); background: var(--fond); }
+
+.btn-like.liked {
+    background-color: var(--orange);
+    color: #fff6e3;
+    border-color: var(--ombre-dure);
+}
+
+.btn-like .coeur { display: inline-block; transition: transform .2s; }
+
+/* Animation « pop » du cœur au clic */
+.btn-like.pop .coeur { animation: pop .45s cubic-bezier(.34, 1.56, .64, 1); }
+.btn-like.pop .like-count { animation: compteur .45s ease; }
+
+/* Particules de l'explosion (créées par asset/app.js) */
+.particule {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    font-size: 1rem;
+    animation: particule .8s ease-out forwards;
+}
+
+
+/* =====================================================================
+   9. PAGE DE DÉTAIL + COMMENTAIRES
+   ===================================================================== */
+.retour {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: 1.25rem;
+    font-weight: 700;
+    color: var(--encre-douce);
+    text-decoration: none;
+    transition: gap .2s, color .2s;
+}
+.retour:hover { gap: .6rem; color: var(--orange); }
+
+.detail-critique {
+    display: grid;
+    grid-template-columns: minmax(240px, 380px) 1fr;
+    gap: 2.5rem;
+    align-items: start;
+    padding: 2rem;
+}
+
+.detail-critique .contenu {
+    margin: 1.5rem 0;
+    padding: 1.4rem 1.6rem;
+    border-radius: 12px;
+    background: var(--fond);
+    font-size: 1.07rem;
+    line-height: 1.8;
+}
+
+/* Lettrine : première lettre du texte en grand, façon magazine */
+.detail-critique .contenu::first-letter {
+    float: left;
+    margin: .1rem .5rem 0 0;
+    font-family: var(--police-groovy);
+    font-size: 3.4rem;
+    line-height: .9;
+    color: var(--orange);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+    margin-top: 1.25rem;
+}
+.actions form { margin: 0; }
+.actions .btn-like { padding: .5rem 1.2rem; font-size: 1rem; }
+
+@media (max-width: 767.98px) {
+    .detail-critique { grid-template-columns: 1fr; padding: 1.25rem; }
+}
+
+.commentaires { max-width: 820px; }
+.commentaires h2 { margin: 2.5rem 0 1.25rem; font-size: 1.5rem; }
+
+/* Commentaires en bulles de discussion */
+.commentaire {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .9rem;
+    margin-bottom: 1rem;
+}
+
+.commentaire-bulle {
+    position: relative;
+    padding: .85rem 1.1rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 4px 16px 16px 16px;
+    background: var(--papier);
+    box-shadow: 3px 3px 0 var(--ombre-dure);
+}
+
+.commentaire-meta {
+    margin-bottom: .3rem;
+    font-size: .8rem;
+    color: var(--encre-douce);
+}
+.commentaire-meta strong { color: var(--encre); }
+
+.commentaire p { margin: 0; line-height: 1.55; }
+
+.form-commentaire {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 2px dashed var(--ligne);
+    border-radius: var(--rayon);
+}
+
+
+/* =====================================================================
+   10. FORMULAIRES + ÉTOILES CLIQUABLES
+   ===================================================================== */
+/* Champs : on reprend le style "papier" pour tous les formulaires */
+.form-control,
+.form-select,
+.auth-card input,
+.form-commentaire textarea {
+    border: 2px solid var(--ligne);
+    border-radius: 12px;
+    background-color: var(--papier);
+    color: var(--encre);
+    font: inherit;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.form-control:focus,
+.form-select:focus,
+.auth-card input:focus,
+.form-commentaire textarea:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 4px rgba(228, 87, 46, .2);
+    background-color: var(--papier);
+    color: var(--encre);
+}
+
+.form-check-input:checked { background-color: var(--orange); border-color: var(--orange); }
+
+/* Cartes de formulaire et carte de connexion / inscription (Ethan : .card -> .auth-card) */
+.carte-retro,
+.auth-card {
+    border: 2px solid var(--ombre-dure) !important;
+    border-radius: 24px !important;
+    background: var(--papier) !important;
+    box-shadow: 7px 7px 0 var(--ombre-dure) !important;
+}
+
+.auth-card {
+    position: relative;
+    max-width: 440px;
+    margin: 3rem auto 2rem;
+    padding: 3.2rem 2.2rem 2.2rem;
+}
+
+/* Petit disque qui dépasse en haut de la carte de connexion */
+.auth-card::before {
+    content: "";
+    position: absolute;
+    top: -38px;
+    left: 50%;
+    width: 76px;
+    height: 76px;
+    margin-left: -38px;
+    border-radius: 50%;
+    border: 2px solid var(--ombre-dure);
+    background:
+        radial-gradient(circle, var(--papier) 0 7%, var(--orange) 8% 30%, var(--moutarde) 31% 34%, transparent 35%),
+        repeating-radial-gradient(circle, #151515 0 2px, #272727 2px 4px);
+    animation: tourner 5s linear infinite;
+}
+
+.auth-card h1 {
+    margin: 0 0 1.25rem;
+    text-align: center;
+    font-family: var(--police-groovy);
+    font-weight: 400;
+    font-size: 2rem;
+    color: var(--orange);
+    text-shadow: 2px 2px 0 var(--ombre-dure);
+}
+
+.auth-card label,
+.form-commentaire label {
+    display: block;
+    margin: 1rem 0 .3rem;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--encre-douce);
+}
+
+.auth-card input,
+.form-commentaire textarea {
+    width: 100%;
+    padding: .7rem .9rem;
+}
+.form-commentaire textarea { min-height: 110px; resize: vertical; }
+
+/* Boutons des formulaires d'Ethan */
+.auth-card button,
+.form-commentaire button {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: .8rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 999px;
+    background: var(--orange);
+    color: #fff6e3;
+    font-weight: 700;
+    font-size: 1.05rem;
+    box-shadow: 4px 4px 0 var(--ombre-dure);
+    cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition), background-color .2s;
+}
+.auth-card button:hover,
+.form-commentaire button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ombre-dure); background: var(--rouille); }
+.form-commentaire button { width: auto; padding: .6rem 1.6rem; }
+
+.alt {
+    margin: 1.5rem 0 0;
+    text-align: center;
+    font-size: .92rem;
+    color: var(--encre-douce);
+}
+.alt a { font-weight: 700; }
+
+/* Messages (Ethan) : affichés en notification par app.js, ce style sert si le JS est désactivé */
+.msg {
+    padding: .75rem 1rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+.msg.err { background: #fde0d6; color: #7c2410; }
+.msg.ok  { background: #d8efe0; color: #14532d; }
+
+/* --- Étoiles cliquables pour choisir la note (formulaires de critique) ---
+   Ce sont de vrais boutons radio (name="note") cachés : les étoiles sont leurs <label>.
+   Sans JavaScript, ça marche quand même : cliquer une étoile coche le bon radio. */
+.choix-etoiles {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+}
+
+.choix-etoiles input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.choix-etoiles label {
+    font-size: 2.3rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--ligne);
+    text-shadow: 2px 2px 0 var(--ombre-dure);
+    transition: transform var(--transition), color .15s;
+}
+
+/* .allumee est posée par app.js sur les étoiles jusqu'à la note choisie / survolée */
+.choix-etoiles label.allumee { color: var(--moutarde); }
+.choix-etoiles label:hover { transform: scale(1.2) rotate(-8deg); }
+.choix-etoiles input:focus-visible + label { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+
+.mention-choisie {
+    margin-left: .8rem;
+    font-family: var(--police-titre);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--encre-douce);
+    transition: color .2s;
+}
+
+/* Cases à cocher des genres en forme de pastilles */
+.choix-genres { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choix-genres input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choix-genres label {
+    padding: .35rem .9rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 999px;
+    background: var(--papier);
+    font-weight: 700;
+    font-size: .88rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform var(--transition), background-color .2s;
+}
+.choix-genres label:hover { transform: translateY(-2px); }
+.choix-genres input:checked + label { background: var(--sarcelle); color: #fff6e3; }
+.choix-genres input:checked + label::before { content: "✓ "; }
+.choix-genres input:focus-visible + label { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+
+/* =====================================================================
+   11. TABLEAUX DE BORD ET ESPACE ADMIN
+   ===================================================================== */
+.card {
+    --bs-card-bg: var(--papier);
+    --bs-card-border-color: var(--ombre-dure);
+    --bs-card-cap-bg: var(--fond);
+    border-width: 2px;
+    border-radius: var(--rayon);
+    box-shadow: 4px 4px 0 var(--ombre-dure) !important;
+    overflow: hidden;
+}
+
+/* Cartes de statistiques colorées */
+.text-bg-dark,
+.text-bg-primary,
+.text-bg-success,
+.text-bg-secondary,
+.text-bg-danger { color: #fff6e3 !important; }
+.text-bg-dark      { background-color: var(--brun) !important; }
+.text-bg-primary   { background-color: var(--sarcelle) !important; }
+.text-bg-success   { background-color: var(--olive) !important; }
+.text-bg-secondary { background-color: #6f5b4c !important; }
+.text-bg-danger    { background-color: var(--orange) !important; }
+.text-warning      { color: var(--moutarde) !important; }
+
+.display-5, .display-6 { font-family: var(--police-groovy); font-weight: 400; }
+
+/* Tableaux */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--encre);
+    --bs-table-hover-bg: rgba(240, 162, 2, .12);
+    --bs-table-hover-color: var(--encre);
+    --bs-table-border-color: var(--ligne);
+}
+.table-light {
+    --bs-table-bg: var(--fond);
+    --bs-table-color: var(--encre-douce);
+}
+.table thead th { font-family: var(--police-titre); font-size: .85rem; letter-spacing: .03em; }
+.table-warning { --bs-table-bg: rgba(240, 162, 2, .18); --bs-table-color: var(--encre); }
+
+.card-header.bg-dark, .card-header.bg-white {
+    background: var(--fond) !important;
+    color: var(--encre) !important;
+    font-family: var(--police-titre);
+    border-bottom: 2px solid var(--ombre-dure);
+}
+
+.badge.bg-primary   { background-color: var(--sarcelle) !important; }
+.badge.bg-secondary { background-color: var(--encre-douce) !important; }
+.badge.bg-warning   { background-color: var(--moutarde) !important; color: #3a2117 !important; }
+.badge.bg-info      { background-color: var(--rose) !important; color: #3a2117 !important; }
+.badge.bg-light     { background-color: var(--fond) !important; color: var(--encre-douce) !important; }
+
+.alert { border: 2px solid var(--ombre-dure); border-radius: 14px; box-shadow: 3px 3px 0 var(--ombre-dure); }
+.alert-success { background: #d8efe0; color: #14532d; }
+.alert-danger  { background: #fde0d6; color: #7c2410; }
+
+/* Espace admin (header_admin.php de David) */
+body.bg-light { background-color: var(--fond) !important; }
+
+.navbar.bg-dark {
+    background: var(--brun) !important;
+    border-bottom: 6px solid var(--moutarde);
+    box-shadow: 0 6px 0 var(--orange);
+    margin-bottom: 2.5rem !important;
+}
+.navbar.bg-dark .navbar-brand { font-family: var(--police-groovy); font-weight: 400; font-size: 1.5rem; }
+.navbar.bg-dark .nav-link.active { color: var(--moutarde) !important; }
+
+
+/* =====================================================================
+   12. NOTIFICATIONS (TOASTS)
+   ===================================================================== */
+.zone-toasts {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    max-width: min(380px, calc(100vw - 2.5rem));
+}
+
+.toast-retro {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .85rem 1rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 14px;
+    background: var(--papier);
+    color: var(--encre);
+    box-shadow: 5px 5px 0 var(--ombre-dure);
+    font-weight: 500;
+    animation: toast-entree .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+.toast-retro.sortie { animation: toast-sortie .35s ease forwards; }
+
+.toast-icone {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 2px solid var(--ombre-dure);
+    border-radius: 50%;
+    color: #fff6e3;
+    background: var(--sarcelle);
+}
+.toast-retro.err .toast-icone { background: var(--rouille); }
+
+.toast-fermer {
+    margin-left: auto;
+    border: 0;
+    background: none;
+    color: var(--encre-douce);
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+
+/* =====================================================================
+   13. ANIMATIONS + ACCESSIBILITÉ
+   ===================================================================== */
+/* Apparition en fondu au défilement (classe .visible ajoutée par app.js) */
+/* Seulement si le JavaScript tourne (classe .js posée dans includes/header.php) :
+   sans JS, les cartes restent visibles. */
+.js .apparition {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.34, 1.3, .64, 1);
+}
+.js .apparition.visible { opacity: 1; transform: none; }
+
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+@keyframes bras {
+    0%, 100% { transform: rotate(24deg); }
+    50%      { transform: rotate(30deg); }
+}
+
+@keyframes egaliseur {
+    0%, 100% { height: 20%; }
+    50%      { height: 100%; }
+}
+
+@keyframes pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.7) rotate(-12deg); }
+    100% { transform: scale(1); }
+}
+
+@keyframes compteur {
+    0%   { transform: translateY(0); }
+    40%  { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
+}
+
+@keyframes particule {
+    0%   { opacity: 1; transform: translate(0, 0) scale(.6); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(var(--rot)); }
+}
+
+@keyframes toast-entree {
+    from { opacity: 0; transform: translateX(40px) rotate(3deg); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes toast-sortie {
+    to { opacity: 0; transform: translateX(40px); }
+}
+
+/* Si la personne a demandé moins d'animations dans son système, on les coupe */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+    .js .apparition { opacity: 1; transform: none; }
+}
