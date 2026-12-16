@@ -6,6 +6,7 @@
  * - pochette()     : dessine une pochette d'album colorée (en CSS, sans image) avec son vinyle
  * - mentionNote()  : renvoie la mention d'une note (cahier des charges, section 6)
  * - initiale()     : première lettre d'un pseudo, pour les pastilles "avatar"
+ * - lienMenu(), actifAdmin() : liens des menus du site et de l'admin
  *
  * Pourquoi des pochettes générées ? La base ne contient pas d'images d'albums.
  * On fabrique donc une pochette unique pour chaque album : sa couleur et son motif
@@ -47,13 +48,12 @@ function pochette(string $album, string $artiste, string $taille = 'md'): string
 
     // Les 3 couleurs sont passées au CSS sous forme de variables (--c1, --c2, --c3)
     $style = "--c1:{$palette[0]};--c2:{$palette[1]};--c3:{$palette[2]}";
-    $e = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 
     return '<div class="pochette-zone pochette-' . $taille . '" style="' . $style . '" aria-hidden="true">'
          .   '<div class="vinyle"><span class="vinyle-etiquette"></span></div>'
          .   '<div class="pochette motif-' . $motif . '">'
-         .     '<span class="pochette-artiste">' . $e(mb_strimwidth($artiste, 0, 28, '…')) . '</span>'
-         .     '<span class="pochette-album">' . $e(mb_strimwidth($album, 0, 40, '…')) . '</span>'
+         .     '<span class="pochette-artiste">' . e(mb_strimwidth($artiste, 0, 28, '…')) . '</span>'
+         .     '<span class="pochette-album">' . e(mb_strimwidth($album, 0, 40, '…')) . '</span>'
          .   '</div>'
          . '</div>';
 }
@@ -78,4 +78,24 @@ function mentionNote(int $note): string
 function initiale(string $pseudo): string
 {
     return mb_strtoupper(mb_substr($pseudo, 0, 1)) ?: '?';
+}
+
+/**
+ * Un lien du menu du site, marqué « active » si c'est la page affichée
+ * (utilisé par vues/gabarit/entete.php).
+ */
+function lienMenu(string $fichier, string $libelle, string $icone, string $pageActuelle): string
+{
+    $actif = basename($fichier) === $pageActuelle ? ' active" aria-current="page' : '';
+    return '<li class="nav-item"><a class="nav-link' . $actif . '" href="' . BASE_URL . '/' . $fichier . '">'
+         . '<i class="bi ' . $icone . ' me-1"></i>' . $libelle . '</a></li>';
+}
+
+/**
+ * Classe « active » pour le lien du menu admin de la page affichée
+ * (David MOUPAYA LAFOUMOU, utilisé par vues/gabarit/entete_admin.php).
+ */
+function actifAdmin(string $fichier, string $pageAdmin): string
+{
+    return $fichier === $pageAdmin ? ' active' : '';
 }

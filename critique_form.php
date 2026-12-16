@@ -1,189 +1,42 @@
 <?php
 /**
- * critique_form.php — Rédiger et publier une critique
+ * critique_form.php — CONTRÔLEUR : rédiger et publier une critique
  * Auteure : Meloïca MPEMBA
+ * Vue : vues/critique_form.php — Modèles : critique, genre
  *
- * Rôle : permettre à un critique (rôle 2) ou à un admin (rôle 3)
- * de rédiger et de publier une critique d'album, avec un ou plusieurs genres.
- * Tables utilisées : critique, categorie, appartenir (liaison critique <-> genre).
- *
- * [Intégration] Modifications du chef de projet :
- *  - requêtes adaptées au script SQL commun de Matthias (revieweo.sql) :
- *      categorie.id         -> categorie.id_categorie
- *      critique_categorie   -> appartenir
- *  - date_creation : NOW() au lieu de CURDATE(), car la colonne est un DATETIME
- *    (on garde aussi l'heure, utile pour trier les critiques du même jour) ;
- *  - require_once + constante ROLE_CRITIQUE au lieu du chiffre 2 ;
- *  - mise en forme Bootstrap + header et footer communs ;
- *  - thème rétro : note choisie avec des étoiles cliquables, genres en pastilles.
+ * Réservé aux critiques (rôle 2) et aux administrateurs (rôle 3).
+ * Étapes : lire le formulaire -> le vérifier -> enregistrer la critique et ses genres
+ * -> ouvrir la page de la nouvelle critique. En cas d'erreur, le formulaire est
+ * réaffiché avec ce qui a été saisi, pour ne rien avoir à retaper.
  */
 
-require_once __DIR__ . '/includes/auth.php';   // session + connexion PDO ($pdo) + fonctions de protection
-require_once __DIR__ . '/includes/design.php'; // mentionNote() pour les étoiles
+require_once __DIR__ . '/includes/init.php';
 
-// Seuls les critiques (2) et les admins (3) peuvent publier (cahier des charges).
 exigerRole(ROLE_CRITIQUE);
 
-$erreurs = [];                    // messages d'erreur à afficher
-$donnees = [                      // valeurs saisies, pour réafficher le formulaire
-    'titre' => '', 'album' => '', 'artiste' => '',
-    'contenu' => '', 'note' => '', 'genres' => [],
-];
+// Formulaire vide au départ
+$saisie = lireSaisieCritique([]);
+$erreurs = [];
 
-// On récupère tous les genres pour afficher les cases à cocher.
-$genres = $pdo->query('SELECT id_categorie, nom FROM categorie ORDER BY nom')->fetchAll();
+if (estEnvoiFormulaire()) {
+    $saisie = lireSaisieCritique($_POST);
+    $erreurs = validerCritique($saisie);
 
-// Le formulaire a-t-il été envoyé ? (méthode POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    // 1. Récupération des champs (trim enlève les espaces autour)
-    $donnees['titre']   = trim($_POST['titre'] ?? '');
-    $donnees['album']   = trim($_POST['album'] ?? '');
-    $donnees['artiste'] = trim($_POST['artiste'] ?? '');
-    $donnees['contenu'] = trim($_POST['contenu'] ?? '');
-    $donnees['note']    = (int) ($_POST['note'] ?? 0);
-    $donnees['genres']  = array_map('intval', (array) ($_POST['genres'] ?? []));
-
-    // 2. Validation côté serveur (on ne fait jamais confiance au navigateur)
-    if ($donnees['titre'] === '' || $donnees['album'] === '' || $donnees['artiste'] === '') {
-        $erreurs[] = 'Le titre, l\'album et l\'artiste sont obligatoires.';
-    }
-    // [Intégration] la colonne titre de la base est limitée à 50 caractères (revieweo.sql) :
-    // sans ce contrôle, un titre plus long faisait échouer l'enregistrement.
-    if (mb_strlen($donnees['titre']) > 50) {
-        $erreurs[] = 'Le titre ne doit pas dépasser 50 caractères.';
-    }
-    if ($donnees['contenu'] === '') {
-        $erreurs[] = 'Le contenu de la critique est obligatoire.';
-    }
-    if ($donnees['note'] < 1 || $donnees['note'] > 5) {
-        $erreurs[] = 'La note doit être comprise entre 1 et 5.';
-    }
-    if (count($donnees['genres']) === 0) {
-        $erreurs[] = 'Choisis au moins un genre.';
-    }
-
-    // 3. Si tout est valide, on enregistre en base
-    if (empty($erreurs)) {
+    if (!$erreurs) {
         try {
-            // Transaction : les 2 enregistrements réussissent ensemble, ou aucun.
-            $pdo->beginTransaction();
-
-            // Requête préparée (?) : protège contre les injections SQL
-            $stmt = $pdo->prepare(
-                'INSERT INTO critique (titre, album, artiste, contenu, note, date_creation, id_user)
-                 VALUES (?, ?, ?, ?, ?, NOW(), ?)'
-            );
-            $stmt->execute([
-                $donnees['titre'], $donnees['album'], $donnees['artiste'],
-                $donnees['contenu'], $donnees['note'], userId(),
-            ]);
-
-            // Id de la critique qu'on vient de créer
-            $idCritique = (int) $pdo->lastInsertId();
-
-            // Une ligne par genre choisi dans la table de liaison "appartenir"
-            $lien = $pdo->prepare(
-                'INSERT INTO appartenir (id_critique, id_categorie) VALUES (?, ?)'
-            );
-            foreach (array_unique($donnees['genres']) as $idGenre) {
-                $lien->execute([$idCritique, $idGenre]);
-            }
-
-            $pdo->commit(); // tout s'est bien passé : on valide
-
-            // Redirection après succès : évite le renvoi du formulaire si on recharge la page
-            header('Location: critique_form.php?publie=' . $idCritique);
-            exit;
-
+            $idCritique = creerCritique($pdo, $saisie, userId());
+            ajouterFlash('msg ok', 'Ta critique a bien été publiée !');
+            rediriger('critique.php?id=' . $idCritique);
         } catch (PDOException $e) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack(); // erreur : on annule tout
-            }
-            $erreurs[] = 'Erreur lors de l\'enregistrement, réessaie.';
+            error_log($e->getMessage());
+            $erreurs[] = "Erreur lors de l'enregistrement, réessaie.";
         }
     }
 }
 
-$titrePage = 'Publier une critique';
-require_once __DIR__ . '/includes/header.php';
-?>
-
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <h1 class="titre-groovy mb-4" style="color: var(--orange)"><i class="bi bi-pencil-square me-2"></i>Publier une critique</h1>
-
-        <?php if (isset($_GET['publie'])): ?>
-            <div class="alert alert-success">
-                Ta critique a bien été publiée !
-                <a href="critique.php?id=<?= (int) $_GET['publie'] ?>" class="alert-link">La voir</a>
-                ou <a href="dashboard.php" class="alert-link">retourner au tableau de bord</a>.
-            </div>
-        <?php endif; ?>
-
-        <?php foreach ($erreurs as $erreur): ?>
-            <!-- htmlspecialchars : empêche l'injection de HTML/JS (faille XSS) -->
-            <div class="alert alert-danger"><?= htmlspecialchars($erreur) ?></div>
-        <?php endforeach; ?>
-
-        <form method="post" class="carte-retro p-4">
-            <div class="mb-3">
-                <label for="titre" class="form-label fw-semibold">Titre de la critique</label>
-                <input type="text" id="titre" name="titre" class="form-control" required maxlength="50"
-                       value="<?= htmlspecialchars($donnees['titre']) ?>">
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label for="album" class="form-label fw-semibold">Album</label>
-                    <input type="text" id="album" name="album" class="form-control" required maxlength="150"
-                           value="<?= htmlspecialchars($donnees['album']) ?>">
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="artiste" class="form-label fw-semibold">Artiste</label>
-                    <input type="text" id="artiste" name="artiste" class="form-control" required maxlength="100"
-                           value="<?= htmlspecialchars($donnees['artiste']) ?>">
-                </div>
-            </div>
-            <!-- [Intégration] Note avec des étoiles cliquables : ce sont 5 boutons radio name="note"
-                 (cachés), leurs <label> sont les étoiles. asset/app.js les allume et affiche la mention. -->
-            <div class="mb-3">
-                <span class="form-label fw-semibold d-block">Note</span>
-                <div class="d-flex align-items-center flex-wrap">
-                    <div class="choix-etoiles" role="radiogroup" aria-label="Note de 1 à 5">
-                        <?php for ($n = 1; $n <= 5; $n++): ?>
-                            <input type="radio" name="note" id="note-<?= $n ?>" value="<?= $n ?>" required
-                                <?= (int) $donnees['note'] === $n ? 'checked' : '' ?>>
-                            <label for="note-<?= $n ?>" title="<?= $n ?> / 5 – <?= mentionNote($n) ?>">★</label>
-                        <?php endfor; ?>
-                    </div>
-                    <span class="mention-choisie"><?= (int) $donnees['note'] ? mentionNote((int) $donnees['note']) : 'Choisis une note' ?></span>
-                </div>
-            </div>
-            <div class="mb-3">
-                <label for="contenu" class="form-label fw-semibold">Ta critique</label>
-                <textarea id="contenu" name="contenu" rows="8" class="form-control" required><?= htmlspecialchars($donnees['contenu']) ?></textarea>
-            </div>
-
-            <fieldset class="mb-4">
-                <legend class="form-label fw-semibold fs-6">Genres (au moins un)</legend>
-                <!-- [Intégration] cases à cocher affichées en pastilles cliquables (style .choix-genres) -->
-                <div class="choix-genres">
-                    <?php foreach ($genres as $genre): ?>
-                        <input type="checkbox" name="genres[]"
-                               id="genre-<?= (int) $genre['id_categorie'] ?>"
-                               value="<?= (int) $genre['id_categorie'] ?>"
-                            <?= in_array((int) $genre['id_categorie'], $donnees['genres'], true) ? 'checked' : '' ?>>
-                        <label for="genre-<?= (int) $genre['id_categorie'] ?>"><?= htmlspecialchars($genre['nom']) ?></label>
-                    <?php endforeach; ?>
-                </div>
-            </fieldset>
-
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-warning fw-bold">Publier</button>
-                <a href="dashboard.php" class="btn btn-outline-secondary">Annuler</a>
-            </div>
-        </form>
-    </div>
-</div>
-
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+afficherVue('critique_form', [
+    'titrePage' => 'Publier une critique',
+    'saisie'    => $saisie,
+    'erreurs'   => $erreurs,
+    'genres'    => listerGenres($pdo),
+]);

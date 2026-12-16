@@ -32,6 +32,10 @@ const ROLE_UTILISATEUR = 1;
 const ROLE_CRITIQUE    = 2;
 const ROLE_ADMIN       = 3;
 
+// RACINE : dossier du projet sur le disque, pour inclure les fichiers (vues, modèles)
+// avec un chemin complet, quel que soit le dossier de la page qui les demande.
+const RACINE = __DIR__ . '/..';
+
 // ---------------------------------------------------------------
 // BASE_URL : chemin du site dans l'URL, ex. "/revieweo".
 // Calculé automatiquement à partir de l'emplacement du projet, pour que le site

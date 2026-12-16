@@ -1,14 +1,14 @@
 <?php
 /**
- * surprise.php — Bouton « Surprends-moi »
+ * surprise.php — CONTRÔLEUR : bouton « Surprends-moi »
  * Auteur : Enayatullah GOHARY (chef de projet)
  *
- * Choisit une critique au hasard (ORDER BY RAND()) et redirige vers sa page.
+ * Pas de vue : on tire une critique au hasard et on ouvre sa page.
  * Accessible à tous, même sans être connecté.
  */
-require_once __DIR__ . '/includes/db.php';
 
-$id = $pdo->query('SELECT id_critique FROM critique ORDER BY RAND() LIMIT 1')->fetchColumn();
+require_once __DIR__ . '/includes/init.php';
 
-header('Location: ' . ($id ? 'critique.php?id=' . (int) $id : 'accueil.php'));
-exit;
+$id = idCritiqueAuHasard($pdo);
+
+rediriger($id !== null ? 'critique.php?id=' . $id : 'accueil.php');

@@ -1,6 +1,6 @@
 /* =====================================================================
    asset/style.css — Thème « rétro vinyle 70s » du site Revieweo
-   Chargée sur toutes les pages (includes/header.php et admin/header_admin.php),
+   Chargée sur toutes les pages (vues/gabarit/entete.php et vues/gabarit/entete_admin.php),
    en complément de Bootstrap 5.
 
    Base d'origine : thème et cartes de David MOUPAYA LAFOUMOU, styles des pages
@@ -127,6 +127,7 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
     font-family: var(--police-groovy);
     font-weight: 400;
     letter-spacing: .01em;
+    color: var(--orange);
 }
 
 .text-muted, .text-body-secondary { color: var(--encre-douce) !important; }
@@ -768,8 +769,6 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
     font-size: 1.15rem;
 }
 
-.messages-page .msg { margin-bottom: 1rem; }
-
 
 /* =====================================================================
    8. ÉTOILES, MENTION, BOUTON LIKE + EXPLOSION DE CŒURS
@@ -970,8 +969,6 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
     background-color: var(--papier);
     color: var(--encre);
 }
-
-.form-check-input:checked { background-color: var(--orange); border-color: var(--orange); }
 
 /* Cartes de formulaire et carte de connexion / inscription (Ethan : .card -> .auth-card) */
 .carte-retro,
@@ -1187,10 +1184,9 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
 .badge.bg-light     { background-color: var(--fond) !important; color: var(--encre-douce) !important; }
 
 .alert { border: 2px solid var(--ombre-dure); border-radius: 14px; box-shadow: 3px 3px 0 var(--ombre-dure); }
-.alert-success { background: #d8efe0; color: #14532d; }
 .alert-danger  { background: #fde0d6; color: #7c2410; }
 
-/* Espace admin (header_admin.php de David) */
+/* Espace admin (vues/gabarit/entete_admin.php, David) */
 body.bg-light { background-color: var(--fond) !important; }
 
 .navbar.bg-dark {
@@ -1259,7 +1255,7 @@ body.bg-light { background-color: var(--fond) !important; }
    13. ANIMATIONS + ACCESSIBILITÉ
    ===================================================================== */
 /* Apparition en fondu au défilement (classe .visible ajoutée par app.js) */
-/* Seulement si le JavaScript tourne (classe .js posée dans includes/header.php) :
+/* Seulement si le JavaScript tourne (classe .js posée dans vues/gabarit/entete.php) :
    sans JS, les cartes restent visibles. */
 .js .apparition {
     opacity: 0;

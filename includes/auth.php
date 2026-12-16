@@ -1,24 +1,20 @@
 <?php
 /**
- * includes/auth.php
- * Session de l'utilisateur et protection des pages selon son rôle.
- * À inclure en haut de chaque page qui a besoin de savoir qui est connecté.
+ * includes/auth.php — Session de l'utilisateur et protection des pages selon son rôle
+ * Responsable : Enayatullah GOHARY (chef de projet)
  *
- *   require_once __DIR__ . '/includes/auth.php';
+ * Chargé par includes/init.php. Un contrôleur protège sa page en une ligne :
  *   exigerRole(ROLE_CRITIQUE);   // page réservée aux critiques et aux admins
  *
- * Rôles (voir includes/config.php) : 1 = utilisateur, 2 = critique, 3 = administrateur.
+ * Rôles (includes/config.php) : 0 = banni, 1 = utilisateur, 2 = critique, 3 = administrateur.
+ * Chaque rôle a accès à tout ce que peuvent faire les rôles inférieurs.
  *
- * Format de session commun à tout le projet :
- *   $_SESSION['id_user'] = 5;
- *   $_SESSION['user']    = ['id' => 5, 'id_user' => 5, 'pseudo' => 'Ethan', 'role' => 2];
- * ('id' et 'id_user' contiennent la même valeur, pour que toutes les pages de l'équipe
- *  trouvent l'information sous le nom qu'elles utilisent.)
- *
- * Responsable : Enayatullah GOHARY (chef de projet)
+ * Contenu de la session une fois connecté :
+ *   $_SESSION['id_user'] = 5;                                          // qui est connecté
+ *   $_SESSION['user']    = ['id_user' => 5, 'pseudo' => 'Ethan', 'role' => 2];
+ * Les pages n'y touchent pas directement : elles passent par les fonctions ci-dessous
+ * (userId(), estAdmin()…), ce qui évite les fautes de frappe dans les clés.
  */
-
-require_once __DIR__ . '/db.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -26,18 +22,14 @@ if (session_status() === PHP_SESSION_NONE) {
 
 /**
  * Enregistre l'utilisateur dans la session après une connexion réussie.
- * $user doit contenir au moins id_user, pseudo et role.
+ * session_regenerate_id() change l'identifiant de session : un identifiant volé ou
+ * imposé avant la connexion devient inutilisable (attaque « fixation de session »).
  */
 function connecterUtilisateur(array $user): void
 {
-    session_regenerate_id(true); // protège contre le vol de session
+    session_regenerate_id(true);
     $_SESSION['id_user'] = (int) $user['id_user'];
-    $_SESSION['user'] = [
-        'id'      => (int) $user['id_user'],
-        'id_user' => (int) $user['id_user'],
-        'pseudo'  => $user['pseudo'],
-        'role'    => (int) $user['role'],
-    ];
+    memoriserUtilisateur($user);
 }
 
 /**
@@ -50,69 +42,65 @@ function deconnecterUtilisateur(): void
 }
 
 /**
- * Met la session à jour à partir de la base, à chaque page :
- * - un changement de rôle fait par l'admin s'applique tout de suite ;
- * - un compte supprimé est déconnecté automatiquement.
+ * Range le pseudo et le rôle dans la session.
  */
-function synchroniserSession(PDO $pdo): void
+function memoriserUtilisateur(array $user): void
 {
-    $id = (int) ($_SESSION['id_user'] ?? 0);
-
-    if ($id <= 0) {
-        unset($_SESSION['user']); // personne de connecté
-        return;
-    }
-
-    $requete = $pdo->prepare('SELECT id_user, pseudo, role FROM user WHERE id_user = ?');
-    $requete->execute([$id]);
-    $user = $requete->fetch();
-
-    // Compte supprimé, ou banni par l'administrateur pendant qu'il était connecté
-    if ($user === false || (int) $user['role'] === ROLE_BANNI) {
-        unset($_SESSION['id_user'], $_SESSION['user']);
-        return;
-    }
-
     $_SESSION['user'] = [
-        'id'      => (int) $user['id_user'],
         'id_user' => (int) $user['id_user'],
         'pseudo'  => $user['pseudo'],
         'role'    => (int) $user['role'],
     ];
 }
 
+/**
+ * Recharge le compte depuis la base à chaque page. Pourquoi ? La session est une copie :
+ * sans ce rechargement, un utilisateur promu critique devrait se reconnecter pour voir
+ * son nouveau menu, et un utilisateur banni resterait connecté jusqu'à sa déconnexion.
+ */
+function synchroniserSession(PDO $pdo): void
+{
+    $id = (int) ($_SESSION['id_user'] ?? 0);
+    $user = $id > 0 ? trouverUtilisateurParId($pdo, $id) : false;
+
+    // Visiteur, compte supprimé, ou banni pendant qu'il était connecté : plus de session
+    if ($user === false || (int) $user['role'] === ROLE_BANNI) {
+        unset($_SESSION['id_user'], $_SESSION['user']);
+        return;
+    }
+
+    memoriserUtilisateur($user);
+}
+
 synchroniserSession($pdo);
 
-/**
- * Retourne true si un utilisateur est connecté.
- */
 function estConnecte(): bool
 {
     return isset($_SESSION['user']);
 }
 
 /**
- * Retourne l'id de l'utilisateur connecté (0 si visiteur).
+ * Id de l'utilisateur connecté (0 pour un visiteur).
  */
 function userId(): int
 {
-    return (int) ($_SESSION['user']['id_user'] ?? 0);
+    return $_SESSION['user']['id_user'] ?? 0;
 }
 
 /**
- * Retourne le pseudo de l'utilisateur connecté ('' si visiteur).
+ * Pseudo de l'utilisateur connecté ('' pour un visiteur).
  */
 function pseudoActuel(): string
 {
-    return (string) ($_SESSION['user']['pseudo'] ?? '');
+    return $_SESSION['user']['pseudo'] ?? '';
 }
 
 /**
- * Retourne le rôle de l'utilisateur connecté (0 si visiteur).
+ * Rôle de l'utilisateur connecté (0 pour un visiteur, comme un compte banni : aucun droit).
  */
 function roleActuel(): int
 {
-    return (int) ($_SESSION['user']['role'] ?? 0);
+    return $_SESSION['user']['role'] ?? 0;
 }
 
 function estCritique(): bool
@@ -126,7 +114,7 @@ function estAdmin(): bool
 }
 
 /**
- * Retourne true si l'utilisateur connecté peut modifier / supprimer cette critique :
+ * true si l'utilisateur connecté peut modifier ou supprimer cette critique :
  * c'est son auteur, ou c'est un administrateur (cahier des charges 5.3 et 5.4).
  */
 function peutGererCritique(int $idAuteur): bool
@@ -135,30 +123,28 @@ function peutGererCritique(int $idAuteur): bool
 }
 
 /**
- * Protège une page : l'utilisateur doit avoir au moins le rôle demandé.
- * - visiteur non connecté      -> redirection vers la page de connexion
- * - connecté mais rôle trop bas -> erreur 403 (accès refusé)
- * Exemple : exigerRole(ROLE_CRITIQUE);
+ * Restriction d'auteur à donner aux fonctions de gestion du modèle des critiques :
+ * l'id de l'utilisateur pour un critique (il ne gère que ses critiques),
+ * null pour un administrateur (il gère toutes les critiques).
  */
-function exigerRole(int $roleMin = ROLE_UTILISATEUR): void
+function auteurImpose(): ?int
 {
-    if (!estConnecte()) {
-        header('Location: ' . BASE_URL . '/connexion.php');
-        exit; // IMPORTANT : on stoppe le script après la redirection
-    }
-
-    if (roleActuel() < $roleMin) {
-        http_response_code(403);
-        echo '<p>Accès refusé : vous n\'avez pas les droits nécessaires pour voir cette page.</p>';
-        echo '<p><a href="' . BASE_URL . '/accueil.php">Retour à l\'accueil</a></p>';
-        exit;
-    }
+    return estAdmin() ? null : userId();
 }
 
 /**
- * Raccourci : page réservée aux utilisateurs connectés (tous rôles).
+ * Protège une page : l'utilisateur doit avoir au moins le rôle demandé.
+ *   - visiteur non connecté       -> redirection vers la page de connexion ;
+ *   - connecté mais rôle trop bas -> erreur 403 (accès refusé).
  */
-function exigerConnexion(): void
+function exigerRole(int $roleMin): void
 {
-    exigerRole(ROLE_UTILISATEUR);
+    if (!estConnecte()) {
+        ajouterFlash('msg err', 'Connectez-vous pour accéder à cette page.');
+        rediriger('connexion.php');
+    }
+
+    if (roleActuel() < $roleMin) {
+        afficherErreur(403, "Accès refusé : vous n'avez pas les droits nécessaires pour voir cette page.");
+    }
 }

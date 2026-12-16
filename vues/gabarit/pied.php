@@ -1,12 +1,11 @@
 <?php
 /**
- * includes/footer.php
- * Pied de page commun : ferme le contenu ouvert par header.php et charge le JavaScript.
- * Contient aussi la zone des notifications (« toasts ») : asset/app.js y transforme
- * automatiquement les messages de la page (.msg et [data-toast]) en petites
- * notifications animées.
- *
+ * vues/gabarit/pied.php — VUE : bas de toutes les pages publiques
  * Responsable : Enayatullah GOHARY (chef de projet)
+ *
+ * Ferme le <main> ouvert par entete.php, affiche le pied de page et charge le JavaScript.
+ * La zone #zone-toasts reçoit les notifications : asset/app.js y transforme
+ * automatiquement les messages de la page (.msg et [data-toast]) en petites bulles animées.
  */
 ?>
 </main>

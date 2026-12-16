@@ -16,12 +16,12 @@
  *  7. Apparition des cartes au défilement + compteurs animés
  *
  * Les valeurs utilisées pour filtrer et trier viennent des attributs data-* de chaque
- * carte (.critique-item), écrits par accueil.php : data-titre, data-artiste, data-genres,
+ * carte (.critique-item), écrits par vues/accueil.php : data-titre, data-artiste, data-genres,
  * data-note, data-date, data-ordre.
  */
 document.addEventListener('DOMContentLoaded', () => {
 
-    // Adresse du site (ex. "/revieweo"), donnée par includes/header.php
+    // Adresse du site (ex. "/revieweo"), donnée par vues/gabarit/entete.php (attribut data-base)
     const BASE = document.body.dataset.base || '';
 
     // L'utilisateur a-t-il demandé moins d'animations dans son système ?
