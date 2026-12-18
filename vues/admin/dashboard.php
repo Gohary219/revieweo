@@ -4,6 +4,12 @@
  * Auteur : David MOUPAYA LAFOUMOU — Contrôleur : admin/dashboard.php
  * Variables reçues : $nbCritiques, $nbUsers, $nbGenres, $nbComments.
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var int $nbCritiques */
+/** @var int $nbUsers */
+/** @var int $nbGenres */
+/** @var int $nbComments */
 ?>
 <h2 class="mb-4">Tableau de bord Administrateur</h2>
 

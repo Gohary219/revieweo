@@ -15,6 +15,11 @@
  * Les maxlength reprennent les limites du modèle (modeles/critique.php) : le navigateur
  * bloque la saisie trop longue, et le serveur revérifie de toute façon.
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $saisie */
+/** @var array $genres */
+/** @var string $texteBouton */
 ?>
 <form method="post" class="carte-retro p-4 mb-3">
     <div class="mb-3">

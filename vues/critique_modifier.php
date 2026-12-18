@@ -4,6 +4,13 @@
  * Auteure : Meloïca MPEMBA — Contrôleur : critique_modifier.php
  * Variables reçues : $idCritique, $modeAdmin, $saisie, $erreurs, $genres.
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var int $idCritique */
+/** @var bool $modeAdmin */
+/** @var array $saisie */
+/** @var array $erreurs */
+/** @var array $genres */
 $texteBouton = 'Enregistrer les modifications';
 ?>
 <div class="row justify-content-center">

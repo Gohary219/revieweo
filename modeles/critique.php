@@ -320,3 +320,11 @@ function compterCritiques(PDO $pdo): int
 {
     return (int) $pdo->query('SELECT COUNT(*) FROM critique')->fetchColumn();
 }
+
+/**
+ * Noms de tous les artistes critiqués, sans doublon (utilisé par outils/recuperer_photos.php).
+ */
+function listerArtistes(PDO $pdo): array
+{
+    return $pdo->query('SELECT DISTINCT artiste FROM critique ORDER BY artiste')->fetchAll(PDO::FETCH_COLUMN);
+}

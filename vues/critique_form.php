@@ -4,6 +4,11 @@
  * Auteure : Meloïca MPEMBA — Contrôleur : critique_form.php
  * Variables reçues : $saisie, $erreurs, $genres (les champs sont dans vues/partiels/formulaire_critique.php).
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $saisie */
+/** @var array $erreurs */
+/** @var array $genres */
 $texteBouton = 'Publier';
 ?>
 <div class="row justify-content-center">

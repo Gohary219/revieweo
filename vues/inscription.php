@@ -7,6 +7,10 @@
  * novalidate : le navigateur laisse passer le formulaire pour que ce soit le serveur
  * qui affiche les erreurs, avec des messages en français identiques pour tout le monde.
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var string $pseudo */
+/** @var string $email */
 ?>
 <section class="auth-card">
     <h1>Créer un compte</h1>

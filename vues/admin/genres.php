@@ -4,6 +4,9 @@
  * Auteur : David MOUPAYA LAFOUMOU — Contrôleur : admin/genres.php
  * Variable reçue : $genres (avec le nombre de critiques de chaque genre).
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $genres */
 ?>
 <h2 class="mb-4"><i class="bi bi-music-note-list me-2"></i>Gestion des Genres Musicaux</h2>
 

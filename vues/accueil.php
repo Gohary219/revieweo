@@ -13,6 +13,12 @@
  * Chaque carte porte des attributs data-* (titre, artiste, genres, note, date, ordre) :
  * c'est là que asset/app.js lit les valeurs pour filtrer et trier sans recharger la page.
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $critiques */
+/** @var array $categories */
+/** @var ?int $categorieActive */
+/** @var array $stats */
 ?>
 <!-- ===== Bannière : texte d'accueil, chiffres animés et platine dessinée en CSS ===== -->
 <section class="hero-banner">

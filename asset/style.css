@@ -661,6 +661,36 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
 }
 .pochette-lg .vinyle-etiquette { animation: tourner 3s linear infinite; }
 
+/* Photo de l'artiste sous la pochette, façon Polaroid posé de travers (page de détail) */
+.colonne-visuels { display: flex; flex-direction: column; align-items: flex-start; gap: 1.75rem; }
+.polaroid {
+    width: 72%;
+    max-width: 300px;
+    margin: 0 0 0 6%;
+    padding: .7rem .7rem 0;
+    background: #fffaf0;
+    border: 2px solid var(--ombre-dure);
+    box-shadow: 4px 4px 0 var(--ombre-dure);
+    transform: rotate(-3deg);
+    transition: transform var(--transition);
+}
+.polaroid:hover { transform: rotate(0deg) scale(1.03); }
+.polaroid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;           /* recadre les photos qui ne sont pas carrées */
+    filter: sepia(.25) saturate(1.1); /* léger ton vintage */
+}
+.polaroid figcaption {
+    padding: .55rem 0 .7rem;
+    text-align: center;
+    font-family: var(--police-groovy);
+    font-size: 1.2rem;
+    color: #3a2117;              /* même couleur en mode clair et sombre : le papier reste blanc */
+}
+
 /* --- Contenu de la carte --- */
 .critique-tete {
     display: flex;

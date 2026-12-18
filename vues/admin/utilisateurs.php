@@ -4,6 +4,11 @@
  * Auteur : David MOUPAYA LAFOUMOU — Contrôleur : admin/utilisateurs.php
  * Variables reçues : $users, $roles (numéro => libellé), $currentAdminId (l'admin connecté).
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $users */
+/** @var array $roles */
+/** @var int $currentAdminId */
 ?>
 <h2 class="mb-4"><i class="bi bi-people-fill me-2"></i>Gestion des Utilisateurs</h2>
 

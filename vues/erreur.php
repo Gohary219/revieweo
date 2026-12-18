@@ -4,6 +4,9 @@
  * Affichée par afficherErreur() (includes/controleur.php).
  * Variable reçue : $message.
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var string $message */
 ?>
 <section class="auth-card text-center">
     <h1>Oups…</h1>

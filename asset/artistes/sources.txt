@@ -1,0 +1,103 @@
+Sources des photos d'artistes (fichier rempli par outils/recuperer_photos.php)
+
+Air : Deezer – https://www.deezer.com/artist/369
+Alain Bashung : Deezer – https://www.deezer.com/artist/1017
+Alain Souchon : Deezer – https://www.deezer.com/artist/1033
+Angèle : Deezer – https://www.deezer.com/artist/1042268
+Arctic Monkeys : Deezer – https://www.deezer.com/artist/1182
+Aretha Franklin : Deezer – https://www.deezer.com/artist/2059
+Aya Nakamura : Deezer – https://www.deezer.com/artist/8909272
+Barbara : Deezer – https://www.deezer.com/artist/3590
+Beyoncé : Deezer – https://www.deezer.com/artist/145
+Billie Eilish : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:BillieEilishO2140725-66_-_54666402736_(cropped).jpg
+Björk : Deezer – https://www.deezer.com/artist/630
+Bob Dylan : Deezer – https://www.deezer.com/artist/808
+Bob Marley : Deezer – https://www.deezer.com/artist/719
+Bon Iver : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:Bon_Iver.jpg
+Bruce Springsteen : Deezer – https://www.deezer.com/artist/4762
+Chappell Roan : Deezer – https://www.deezer.com/artist/12945219
+Charles Aznavour : Deezer – https://www.deezer.com/artist/1001
+Christine and the Queens : Deezer – https://www.deezer.com/artist/1520407
+Clara Luciani : Deezer – https://www.deezer.com/artist/4889156
+D'Angelo : Deezer – https://www.deezer.com/artist/5004
+Daft Punk : Deezer – https://www.deezer.com/artist/27
+Damso : Deezer – https://www.deezer.com/artist/9197980
+Daniel Balavoine : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:Daniel_Balavoine_sur_TF1_en_1980_(cropped).jpg
+Doja Cat : Deezer – https://www.deezer.com/artist/5578942
+Eagles : Deezer – https://www.deezer.com/artist/210
+Elvis Presley : Deezer – https://www.deezer.com/artist/1125
+Fiona Apple : Deezer – https://www.deezer.com/artist/422
+Fleetwood Mac : Deezer – https://www.deezer.com/artist/169
+Frank Ocean : Deezer – https://www.deezer.com/artist/1350335
+Françoise Hardy : Deezer – https://www.deezer.com/artist/4676
+Gazo : Deezer – https://www.deezer.com/artist/8873540
+Georges Brassens : Deezer – https://www.deezer.com/artist/671
+Guns N' Roses : Deezer – https://www.deezer.com/artist/663
+IAM : Deezer – https://www.deezer.com/artist/48
+Imagine Dragons : Deezer – https://www.deezer.com/artist/416239
+Indochine : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:Indochine-Meteor-1.jpg
+Jacques Brel : Deezer – https://www.deezer.com/artist/1560
+Jacques Dutronc : Deezer – https://www.deezer.com/artist/7308
+James Brown : Deezer – https://www.deezer.com/artist/1622
+Jean-Jacques Goldman : Deezer – https://www.deezer.com/artist/1120
+John Coltrane : Deezer – https://www.deezer.com/artist/2449
+Johnny Cash : Deezer – https://www.deezer.com/artist/405
+Juliette Armanet : Deezer – https://www.deezer.com/artist/5848618
+Justice : Deezer – https://www.deezer.com/artist/6404
+Kanye West : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:Kanye_West_at_the_Met_Gala_in_2019.png
+Kate Bush : Deezer – https://www.deezer.com/artist/1049
+Kendrick Lamar : Deezer – https://www.deezer.com/artist/525046
+Lana Del Rey : Deezer – https://www.deezer.com/artist/1424821
+Lauryn Hill : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:Lauryn_Hill_-_2014.jpg
+Led Zeppelin : Deezer – https://www.deezer.com/artist/848
+Linkin Park : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:Linkin_Park_-_From_Zero_Lead_Press_Photo_-_James_Minchin_III.jpg
+Lomepal : Deezer – https://www.deezer.com/artist/5111084
+Madonna : Deezer – https://www.deezer.com/artist/290
+Marvin Gaye : Deezer – https://www.deezer.com/artist/1154
+Massive Attack : Deezer – https://www.deezer.com/artist/612
+MC Solaar : Deezer – https://www.deezer.com/artist/63
+Megadeth : Deezer – https://www.deezer.com/artist/3487
+Metallica : Deezer – https://www.deezer.com/artist/119
+Michael Jackson : Deezer – https://www.deezer.com/artist/259
+Michel Polnareff : Deezer – https://www.deezer.com/artist/1803
+Miles Davis : Deezer – https://www.deezer.com/artist/1910
+Mylène Farmer : Deezer – https://www.deezer.com/artist/358
+Nas : Deezer – https://www.deezer.com/artist/73
+Nekfeu : Deezer – https://www.deezer.com/artist/1412564
+Ninho : Deezer – https://www.deezer.com/artist/5542343
+Nirvana : Deezer – https://www.deezer.com/artist/415
+Olivia Rodrigo : Deezer – https://www.deezer.com/artist/11152580
+Orelsan : Deezer – https://www.deezer.com/artist/259467
+Phoebe Bridgers : Deezer – https://www.deezer.com/artist/1058631
+Pink Floyd : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:PinkFloyd1973_retouched.jpg
+PNL : Deezer – https://www.deezer.com/artist/1519461
+Pomme : Deezer – https://www.deezer.com/artist/5382747
+Post Malone : Deezer – https://www.deezer.com/artist/7543848
+Prince : Deezer – https://www.deezer.com/artist/1878
+Public Enemy : Deezer – https://www.deezer.com/artist/3233
+Radiohead : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:RadioheadO2211125_composite.jpg
+Ramones : Deezer – https://www.deezer.com/artist/1725
+Ray Charles : Deezer – https://www.deezer.com/artist/1342
+Red Hot Chili Peppers : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:RHChiliPeppersSpurs210723_(38_of_90)_(53064693542).jpg
+Renaud : Deezer – https://www.deezer.com/artist/21
+SCH : Deezer – https://www.deezer.com/artist/162665
+Serge Gainsbourg : Deezer – https://www.deezer.com/artist/1007
+Simon & Garfunkel : Deezer – https://www.deezer.com/artist/2707
+Steely Dan : Deezer – https://www.deezer.com/artist/1156
+Stevie Wonder : Deezer – https://www.deezer.com/artist/166
+Stromae : Deezer – https://www.deezer.com/artist/310260
+SZA : Deezer – https://www.deezer.com/artist/5531258
+Tame Impala : Deezer – https://www.deezer.com/artist/134790
+Taylor Swift : Deezer – https://www.deezer.com/artist/12246
+The Beach Boys : Deezer – https://www.deezer.com/artist/2179
+The Notorious B.I.G. : Deezer – https://www.deezer.com/artist/2519
+The Rolling Stones : Wikimédia Commons – https://commons.wikimedia.org/wiki/File:Rolling_Stones_onstage_at_Summerfest_2015.jpg
+The Strokes : Deezer – https://www.deezer.com/artist/569
+The Velvet Underground : Deezer – https://www.deezer.com/artist/1559
+Travis Scott : Deezer – https://www.deezer.com/artist/4495513
+Tyler, the Creator : Deezer – https://www.deezer.com/artist/1194083
+Téléphone : Deezer – https://www.deezer.com/artist/1029
+Véronique Sanson : Deezer – https://www.deezer.com/artist/6263
+Whitney Houston : Deezer – https://www.deezer.com/artist/174
+Zaho de Sagazan : Deezer – https://www.deezer.com/artist/112645512
+Édith Piaf : Deezer – https://www.deezer.com/artist/2908

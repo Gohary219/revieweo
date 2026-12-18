@@ -8,6 +8,11 @@
  *   $aLike        true si l'utilisateur connecté aime déjà cette critique
  *   $commentaires ses commentaires, du plus ancien au plus récent
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $critique */
+/** @var bool $aLike */
+/** @var array $commentaires */
 $id = (int) $critique['id_critique'];
 ?>
 <a class="retour" href="accueil.php"><i class="bi bi-arrow-left"></i> Retour aux critiques</a>
@@ -15,8 +20,20 @@ $id = (int) $critique['id_critique'];
 <article class="critique detail-critique<?= $critique['epingle'] ? ' epingle' : '' ?>">
     <?php if ($critique['epingle']): ?><span class="badge-epingle">📌 Coup de cœur</span><?php endif; ?>
 
-    <!-- Grande pochette : le vinyle sorti tourne (includes/design.php) -->
-    <?= pochette($critique['album'], $critique['artiste'], 'lg') ?>
+    <div class="colonne-visuels">
+        <!-- Grande pochette : le vinyle sorti tourne (includes/design.php) -->
+        <?= pochette($critique['album'], $critique['artiste'], 'lg') ?>
+
+        <!-- Photo de l'artiste façon Polaroid, si on l'a (asset/artistes/, voir photoArtiste()).
+             Pas de photo (artiste ajouté récemment) : seule la pochette s'affiche. -->
+        <?php $photo = photoArtiste($critique['artiste']); ?>
+        <?php if ($photo !== null): ?>
+            <figure class="polaroid">
+                <img src="<?= e($photo) ?>" alt="Photo de <?= e($critique['artiste']) ?>" width="500" height="500" loading="lazy">
+                <figcaption><?= e($critique['artiste']) ?></figcaption>
+            </figure>
+        <?php endif; ?>
+    </div>
 
     <div>
         <div class="critique-tete">

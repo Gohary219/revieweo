@@ -17,7 +17,8 @@
             <span class="logo-disque" aria-hidden="true"></span>revieweo
         </a>
         <p class="mb-0 text-center">Le disquaire des critiques d'albums · faites tourner les bons disques ✦</p>
-        <small>&copy; <?= date('Y') ?> – Projet de groupe, UE développement web</small>
+        <small class="text-center text-md-end">&copy; <?= date('Y') ?> – Projet de groupe, UE développement web<br>
+            Photos d'artistes : Deezer et Wikimédia Commons (détail dans asset/artistes/sources.txt)</small>
     </div>
 </footer>
 

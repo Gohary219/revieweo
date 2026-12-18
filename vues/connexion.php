@@ -4,6 +4,9 @@
  * Auteur : Ethan ROUSSEAU-FILIPPINI — Contrôleur : connexion.php
  * Variable reçue : $email (valeur déjà saisie).
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var string $email */
 ?>
 <section class="auth-card">
     <h1>Se connecter</h1>

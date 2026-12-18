@@ -37,6 +37,7 @@ Le support de présentation et la préparation de la soutenance sont faits par t
 - **Mode clair / sombre** (bouton lune / soleil), mémorisé dans le navigateur.
 - **Pochettes d'album générées** en CSS pour chaque album (couleurs et motif calculés à partir de son nom),
   avec un **vinyle qui sort de la pochette et tourne** au survol.
+- **Photo de l'artiste** façon Polaroid sur la page de chaque critique (voir « Photos des artistes » plus bas).
 - **Platine animée** sur l'accueil, compteurs qui défilent, cartes qui apparaissent au défilement.
 - **Étoiles cliquables** pour noter, avec la mention du cahier des charges (Excellent, Très bon, Mitigé…).
 - **Explosion de cœurs** quand on like, **notifications animées**, bouton **« Surprends-moi »** (critique au hasard).
@@ -60,6 +61,18 @@ Le support de présentation et la préparation de la soutenance sont faits par t
 4. Si besoin, adapter les identifiants MySQL dans **`includes/config.php`** (par défaut : `root`, sans mot de passe).
 5. Ouvrir le site : `http://localhost/revieweo/accueil.php`
    (le chemin dépend du dossier choisi dans `www`, le site s'adapte automatiquement).
+
+### Photos des artistes
+
+Les photos sont déjà dans `asset/artistes/` (une par artiste, sources dans `asset/artistes/sources.txt` :
+Deezer, et Wikimédia Commons quand Deezer n'avait qu'un logo). Après l'ajout de critiques sur de
+nouveaux artistes, récupérer leurs photos avec :
+
+```bash
+php outils/recuperer_photos.php
+```
+
+Un artiste sans photo affiche simplement sa pochette générée.
 
 ### Comptes de test
 
@@ -135,9 +148,11 @@ revieweo/
 │
 ├── asset/
 │   ├── style.css               Feuille de style unique (complète Bootstrap)
-│   └── app.js                  Filtres, recherche tolérante, tri, likes AJAX, thème
+│   ├── app.js                  Filtres, recherche tolérante, tri, likes AJAX, thème
+│   └── artistes/               Photos des artistes + sources.txt
 ├── revieweo.sql                Création de la base + données de test
 ├── ajout_albums.sql            60 albums supplémentaires (à importer après revieweo.sql)
+├── outils/recuperer_photos.php Télécharge les photos des artistes (ligne de commande)
 ├── requetes.sql                Requêtes SQL utiles à l'équipe
 ├── mcdappmusique.loo           MCD (logiciel Looping)
 └── Cahier-des-charges.md

@@ -7,6 +7,7 @@
  * - mentionNote()  : renvoie la mention d'une note (cahier des charges, section 6)
  * - initiale()     : première lettre d'un pseudo, pour les pastilles "avatar"
  * - lienMenu(), actifAdmin() : liens des menus du site et de l'admin
+ * - slugArtiste(), photoArtiste() : photo d'un artiste (page de détail d'une critique)
  *
  * Pourquoi des pochettes générées ? La base ne contient pas d'images d'albums.
  * On fabrique donc une pochette unique pour chaque album : sa couleur et son motif
@@ -98,4 +99,32 @@ function lienMenu(string $fichier, string $libelle, string $icone, string $pageA
 function actifAdmin(string $fichier, string $pageAdmin): string
 {
     return $fichier === $pageAdmin ? ' active' : '';
+}
+/**
+ * Nom du fichier photo d'un artiste : son nom en minuscules, sans accents ni espaces.
+ * Exemple : « Édith Piaf » -> « edith-piaf ». Sert à retrouver la photo sans rien ajouter
+ * dans la base de données (asset/artistes/edith-piaf.jpg).
+ */
+function slugArtiste(string $artiste): string
+{
+    $texte = strtr(mb_strtolower(trim($artiste)), [
+        'à' => 'a', 'á' => 'a', 'â' => 'a', 'ä' => 'a', 'ã' => 'a', 'å' => 'a', 'æ' => 'ae',
+        'ç' => 'c', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ì' => 'i', 'í' => 'i',
+        'î' => 'i', 'ï' => 'i', 'ñ' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'ö' => 'o',
+        'õ' => 'o', 'ø' => 'o', 'œ' => 'oe', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u',
+        'ý' => 'y', 'ÿ' => 'y', 'ß' => 'ss',
+    ]);
+    // Tout ce qui n'est pas une lettre ou un chiffre devient un tiret : « Guns N' Roses » -> « guns-n-roses »
+    return trim(preg_replace('/[^a-z0-9]+/', '-', $texte), '-');
+}
+
+/**
+ * Adresse de la photo d'un artiste, ou null s'il n'en a pas (nouvel artiste) :
+ * la page affiche alors seulement la pochette générée.
+ * Les photos sont téléchargées une fois pour toutes par outils/recuperer_photos.php.
+ */
+function photoArtiste(string $artiste): ?string
+{
+    $fichier = 'asset/artistes/' . slugArtiste($artiste) . '.jpg';
+    return is_file(RACINE . '/' . $fichier) ? BASE_URL . '/' . $fichier : null;
 }

@@ -6,6 +6,10 @@
  *
  * Chaque bouton d'action est un petit formulaire POST (action + id), voir le contrôleur.
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $critiques */
+/** @var array $commentaires */
 ?>
 <h2 class="mb-4"><i class="bi bi-shield-check me-2"></i>Critiques & Modération des Contenus</h2>
 

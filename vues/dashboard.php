@@ -4,6 +4,12 @@
  * Auteure : Meloïca MPEMBA — Contrôleur : dashboard.php
  * Variables reçues : $critiques, $nbCritiques, $totalLikes, $noteMoyenne (null si aucune critique).
  */
+
+// Variables fournies par le contrôleur (afficherVue()) : déclarées ici pour l'éditeur de code
+/** @var array $critiques */
+/** @var int $nbCritiques */
+/** @var int $totalLikes */
+/** @var ?float $noteMoyenne */
 ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <h1 class="titre-groovy mb-0"><i class="bi bi-speedometer2 me-2"></i>Mon tableau de bord</h1>
